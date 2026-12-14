@@ -2,16 +2,17 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2a42">
   <title>La Gran Ruta del Scripting</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏴‍☠️</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-  <link rel="stylesheet" href="css/estilo.css?v=22">
+  <link rel="stylesheet" href="css/estilo.css?v=23">
   <script>
     // Si el navegador guardó una versión vieja de la página, la recarga sola con la nueva.
-    window.VERSION_WEB = '22';
+    window.VERSION_WEB = '23';
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (v) {
       v = v.trim();
       if (v && v !== window.VERSION_WEB && sessionStorage.getItem('recargado') !== v) {
@@ -82,11 +83,11 @@
 
 <div id="aviso" class="aviso oculto"></div>
 
-<script src="js/config.js?v=22"></script>
-<script src="js/retos.js?v=22"></script>
-<script src="js/iconos.js?v=22"></script>
-<script src="js/extras.js?v=22"></script>
-<script src="js/musica.js?v=22"></script>
-<script src="js/app.js?v=22"></script>
+<script src="js/config.js?v=23"></script>
+<script src="js/retos.js?v=23"></script>
+<script src="js/iconos.js?v=23"></script>
+<script src="js/extras.js?v=23"></script>
+<script src="js/musica.js?v=23"></script>
+<script src="js/app.js?v=23"></script>
 </body>
 </html>

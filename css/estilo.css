@@ -240,12 +240,12 @@ tr.yo td { background: #fff3c4; font-weight: 700; }
 .desliza { display: none; }
 @media (max-width: 700px) {
   body { font-size: 15px; }
-  .barra { position: static; padding: .5rem .6rem; gap: .4rem; }
-  .marca { font-size: 1.15rem; width: 100%; }
+  .barra { position: static; padding: .45rem .55rem; gap: .35rem; }
+  .marca { font-size: 1.05rem; flex: 1 1 auto; }
   .stats { gap: .3rem; }
   .stat { font-size: .78rem; padding: .15rem .55rem; }
   .acciones { flex-wrap: wrap; width: 100%; }
-  .acciones .btn { flex: 1 1 auto; padding: .45rem .5rem; }
+  .acciones .btn { flex: 1 1 auto; padding: .4rem .45rem; font-size: .85rem; min-height: 38px; }
   .mapa-cont { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 6px .5rem; scroll-behavior: smooth; }
   #mapa { min-width: 760px; }
   .desliza { display: block; font-size: .75rem; color: rgba(255,243,214,.75); margin: .2rem .5rem 0; }
@@ -260,7 +260,13 @@ tr.yo td { background: #fff3c4; font-weight: 700; }
   .respuesta-texto input, .respuesta-texto .btn { flex: 1 1 100%; }
   input, textarea, select { font-size: 16px; }   /* evita el zoom automático del iPhone */
   .modal { padding: .4rem; }
-  .modal-caja { padding: 1rem .85rem; max-height: 96vh; }
+  .modal-caja { padding: 1rem .85rem; max-height: 96vh; max-height: 96dvh; }
+  .modal-cerrar { top: .3rem; right: .4rem; width: 44px; height: 44px; font-size: 1.6rem; }
+  .modal pre.codigo { font-size: .72rem; }
+  .lista-exp { padding-left: 1.1rem; }
+  .opcion { min-height: 48px; }
+  #panel-arco, #panel-reto { scroll-margin-top: .5rem; }
+  .btn, .opcion, .etapa, #mapa .isla { -webkit-tap-highlight-color: transparent; }
   .modal h2 { font-size: 1.5rem; padding-right: 1.6rem; }
   .modal-caja table { display: block; overflow-x: auto; white-space: nowrap; font-size: .85rem; }
   .td-acciones { display: table-cell; }

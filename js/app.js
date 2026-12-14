@@ -165,6 +165,12 @@
   // Imágenes propias opcionales (js/config.js → IMAGENES_ARCO y FONDO_MAPA): sustituyen a las de Unsplash.
   function propia(k) { var c = window.CONFIG || {}; return k === 0 ? c.FONDO_MAPA : (c.IMAGENES_ARCO || [])[k - 1]; }
   // Imagen propia del reto (js/config.js → IMAGENES_RETOS), repartida en orden por los 100 retos.
+  // En el móvil los paneles van uno debajo de otro: tras tocar algo, se baja hasta lo que interesa.
+  function enMovilIrA(sel) {
+    if (!window.matchMedia || !window.matchMedia('(max-width: 700px)').matches) return;
+    var el = document.querySelector(sel);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   function imagenReto(id) { var l = (window.CONFIG || {}).IMAGENES_RETOS || []; return l.length ? l[(id - 1) % l.length] : ''; }
   function fotoArco(a, w) { return propia(a) || foto(FOTOS[a - 1], w || 240, w || 240); }
 
@@ -370,6 +376,7 @@
         S.retoVisto = (S.estado.siguiente && arcoDe(S.estado.siguiente) === a) ? S.estado.siguiente : ids[0];
         S.ultimo = null;
         render();
+        enMovilIrA('#panel-arco');
       };
       g.addEventListener('click', ir);
       g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') ir(); });
@@ -422,6 +429,7 @@
         if (!S.ultimo || S.ultimo.id !== id) S.ultimo = null;
         renderArco();
         renderReto();
+        enMovilIrA('#panel-reto');
       });
     });
     var bg = $('#btn-guion');
