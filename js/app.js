@@ -130,6 +130,7 @@
     api('ranking').then(function (res) { repartirDe(res); renderArco(); }).catch(function () {});
   }
   function repartirDe(res) {
+    S.piratas = (res.ranking || []).map(function (u) { return { usuario: u.usuario, puntos: u.puntos }; });
     if (!window.repartirAvatares) return;
     var lista = {};
     (res.ranking || []).concat(res.historial || []).forEach(function (u) { lista[u.usuario] = 1; });
@@ -405,7 +406,9 @@
   function renderArco() {
     var a = window.ARCOS[S.arcoVisto - 1];
     var sig = S.estado.siguiente;
-    var h = window.cartelSeBusca ? window.cartelSeBusca(S.estado.nombre || S.estado.usuario, S.estado.puntos, S.estado.usuario) : '';
+    // El cartel de «Se busca» muestra cada vez a un pirata del ranking elegido al azar
+    var buscado = (S.piratas && S.piratas.length) ? S.piratas[Math.floor(Math.random() * S.piratas.length)] : { usuario: S.estado.usuario, puntos: S.estado.puntos };
+    var h = window.cartelSeBusca ? window.cartelSeBusca(buscado.usuario, buscado.puntos, buscado.usuario) : '';
     h += '<div class="arco-etiqueta">Arco ' + a.id + ' de 10</div>';
     h += '<h2>' + esc(a.isla) + '</h2>';
     h += '<p class="arco-tema">' + esc(a.tema) + '</p>';
