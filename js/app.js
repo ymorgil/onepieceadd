@@ -284,13 +284,18 @@
     h += '<rect x="0" y="' + GL[0] + '" width="1000" height="' + (GL[1] - GL[0]) + '" fill="rgba(120,210,230,.16)"/>';
     h += '<line x1="0" y1="' + GL[0] + '" x2="1000" y2="' + GL[0] + '" stroke="rgba(255,240,200,.35)" stroke-dasharray="3 5"/>';
     h += '<line x1="0" y1="' + GL[1] + '" x2="1000" y2="' + GL[1] + '" stroke="rgba(255,240,200,.35)" stroke-dasharray="3 5"/>';
-    [230, 605].forEach(function (rx) {
+    // La Red Line es UN solo continente que rodea el mundo; la Grand Line lo cruza dos veces
+    // (Reverse Mountain y Mary Geoise, con Isla Gyojin debajo). En el mapa plano aparece dos veces.
+    [[230, 'REVERSE MOUNTAIN'], [605, 'MARY GEOISE']].forEach(function (rl) {
+      var rx = rl[0];
       var d = 'M' + (rx - 13) + ',0';
       for (var yy = 0; yy <= 280; yy += 20) d += ' L' + (rx - 13 + ((yy / 20) % 2 ? -4 : 3)) + ',' + yy;
       d += ' L' + (rx + 13) + ',280';
       for (var yy2 = 280; yy2 >= 0; yy2 -= 20) d += ' L' + (rx + 13 + ((yy2 / 20) % 2 ? 4 : -3)) + ',' + yy2;
+      h += '<g><title>Red Line: un único continente que da la vuelta al mundo. La Grand Line lo cruza dos veces: en Reverse Mountain y en Mary Geoise (con Isla Gyojin debajo).</title>';
       h += '<path d="' + d + 'Z" fill="url(#roca)" stroke="#5a1a10" stroke-width="1.2" opacity=".92"/>';
-      h += '<text class="rotulo-red" transform="translate(' + (rx + 4) + ',255) rotate(-90)">RED LINE</text>';
+      h += '<text class="rotulo-red" transform="translate(' + (rx + 4) + ',268) rotate(-90)">RED LINE</text>';
+      h += '<text class="rotulo-red" transform="translate(' + (rx + 4) + ',112) rotate(-90)">' + rl[1] + '</text></g>';
     });
     h += '<text class="rotulo-mar" x="110" y="215">WEST BLUE</text>';
     h += '<text class="rotulo-mar" x="115" y="26">EAST BLUE</text>';
