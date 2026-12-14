@@ -387,7 +387,7 @@
       var cls = 'etapa';
       var mini = '';
       var estilo = '';
-      if (p && p.fin) { cls += ' hecha p' + p.p; mini = p.p + ' pts'; estilo = ' style="background-image:url(\'' + fotoArco(a.id, 160) + '\')"'; }
+      if (p && p.fin) { cls += ' hecha p' + p.p; mini = p.p + ' pts'; estilo = ' style="background-image:url(\'' + window.iconoReto(a.id, i) + '\')"'; }
       else if (id === sig) cls += ' actual';
       else cls += ' bloq';
       if (id === S.retoVisto) cls += ' vista';

@@ -127,7 +127,7 @@ input:focus, textarea:focus { outline: 3px solid rgba(224,165,38,.5); border-col
 .etapa.bloq { opacity: .4; cursor: not-allowed; }
 .etapa.actual { background-color: #fff3c4; border-color: var(--oro2); box-shadow: 0 0 0 4px rgba(224,165,38,.35); animation: latido 1.6s infinite; }
 .etapa.hecha { border-width: 4px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5), 0 2px 5px rgba(0,0,0,.3); }
-.etapa.hecha .n { color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; font-size: .95rem; }
+.etapa.hecha .n { position: absolute; top: -5px; left: -5px; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: #3b2a1a; color: #fff3d6; font-size: .7rem; display: grid; place-items: center; }
 .etapa.p30 { border-color: var(--oro); }
 .etapa.p30 small { background: #ffe08a; }
 .etapa.p20 { border-color: var(--plata); }
