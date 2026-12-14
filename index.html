@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-  <link rel="stylesheet" href="css/estilo.css?v=20">
+  <link rel="stylesheet" href="css/estilo.css?v=21">
   <script>
     // Si el navegador guardó una versión vieja de la página, la recarga sola con la nueva.
-    window.VERSION_WEB = '20';
+    window.VERSION_WEB = '21';
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (v) {
       v = v.trim();
       if (v && v !== window.VERSION_WEB && sessionStorage.getItem('recargado') !== v) {
@@ -59,6 +59,9 @@
 
   <div class="mapa-cont">
     <svg id="mapa" viewBox="0 0 1000 280" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de la Gran Ruta"></svg>
+  </div>
+  <div class="mapa-pie">
+    <p class="desliza">⟷ Desliza el mapa para ver todas las islas</p>
     <p class="creditos-fotos">Fotos libres de <a href="https://unsplash.com/?utm_source=onepieceadd&amp;utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>: Lionello DelPiccolo, Thomas Fryatt, Heather Green, Jessie Maxwell, Matt Hardy, Gavia, Mick Haupt, Ivan Bandura, orbtal media, Garrick Sangil e Immo Wegmann.</p>
   </div>
 
@@ -79,11 +82,11 @@
 
 <div id="aviso" class="aviso oculto"></div>
 
-<script src="js/config.js?v=20"></script>
-<script src="js/retos.js?v=20"></script>
-<script src="js/iconos.js?v=20"></script>
-<script src="js/extras.js?v=20"></script>
-<script src="js/musica.js?v=20"></script>
-<script src="js/app.js?v=20"></script>
+<script src="js/config.js?v=21"></script>
+<script src="js/retos.js?v=21"></script>
+<script src="js/iconos.js?v=21"></script>
+<script src="js/extras.js?v=21"></script>
+<script src="js/musica.js?v=21"></script>
+<script src="js/app.js?v=21"></script>
 </body>
 </html>

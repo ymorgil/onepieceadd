@@ -82,6 +82,7 @@ input:focus, textarea:focus { outline: 3px solid rgba(224,165,38,.5); border-col
 
 /* ---------- Mapa ---------- */
 .mapa-cont { max-width: 1150px; margin: .8rem auto 0; padding: 0 .8rem; }
+.mapa-pie { max-width: 1150px; margin: 0 auto; padding: 0 .8rem; }
 #mapa { width: 100%; height: auto; display: block; border-radius: var(--radio); background: #154e75;
   box-shadow: 0 0 0 3px #3b2a1a, 0 0 0 6px #c9a86a, var(--sombra); }
 #mapa .titulo-mapa { font-family: "Pirata One", Georgia, serif; font-size: 24px; fill: #fff3d6;
@@ -234,3 +235,45 @@ tr.yo td { background: #fff3c4; font-weight: 700; }
 .curiosidad { font-size: .85rem; background: rgba(30,79,122,.08); border-left: 3px solid var(--mar3); padding: .4rem .6rem; border-radius: 6px; margin: .6rem 0; }
 .avatar-mini { width: 34px; height: 34px; border-radius: 50%; vertical-align: middle; margin-right: .45rem; border: 2px solid #8a6a3a; background: #fff; }
 .pirata-celda { white-space: nowrap; }
+
+/* ---------- Móvil ---------- */
+.desliza { display: none; }
+@media (max-width: 700px) {
+  body { font-size: 15px; }
+  .barra { position: static; padding: .5rem .6rem; gap: .4rem; }
+  .marca { font-size: 1.15rem; width: 100%; }
+  .stats { gap: .3rem; }
+  .stat { font-size: .78rem; padding: .15rem .55rem; }
+  .acciones { flex-wrap: wrap; width: 100%; }
+  .acciones .btn { flex: 1 1 auto; padding: .45rem .5rem; }
+  .mapa-cont { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 6px .5rem; scroll-behavior: smooth; }
+  #mapa { min-width: 760px; }
+  .desliza { display: block; font-size: .75rem; color: rgba(255,243,214,.75); margin: .2rem .5rem 0; }
+  .creditos-fotos { text-align: left; }
+  .contenido { padding: 0 .5rem; margin: .6rem auto; gap: .7rem; }
+  #panel-arco, #panel-reto { padding: .9rem .85rem; }
+  #panel-arco h2 { font-size: 1.6rem; }
+  .reto-cab h3 { font-size: 1.35rem; }
+  .enunciado { font-size: 1rem; }
+  pre.codigo { font-size: .78rem; padding: .7rem .75rem; line-height: 1.45; }
+  .etapas { gap: .45rem; }
+  .respuesta-texto input, .respuesta-texto .btn { flex: 1 1 100%; }
+  input, textarea, select { font-size: 16px; }   /* evita el zoom automático del iPhone */
+  .modal { padding: .4rem; }
+  .modal-caja { padding: 1rem .85rem; max-height: 96vh; }
+  .modal h2 { font-size: 1.5rem; padding-right: 1.6rem; }
+  .modal-caja table { display: block; overflow-x: auto; white-space: nowrap; font-size: .85rem; }
+  .td-acciones { display: table-cell; }
+  .td-acciones .btn { margin: 0 .2rem .2rem 0; }
+  .se-busca { width: 112px; float: right; margin: 0 0 .5rem .7rem; padding: .35rem .4rem .45rem; }
+  .se-busca .sb-titulo { font-size: 1.05rem; letter-spacing: 1px; }
+  .se-busca .sb-sub { font-size: .45rem; letter-spacing: 1.5px; }
+  .se-busca .sb-retrato { width: 62px; height: 62px; }
+  .se-busca .sb-nombre { font-size: .85rem; }
+  .se-busca .sb-cifra { font-size: .68rem; }
+  .se-busca .sb-titulo-pirata { font-size: .6rem; }
+  .etapas, .leyenda { clear: both; }
+  .marcador-final { font-size: 2.2rem; }
+  .login-caja { padding: 1.4rem 1.1rem; }
+  .login-caja h1 { font-size: 2.1rem; }
+}

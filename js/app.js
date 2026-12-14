@@ -378,6 +378,12 @@
       if (S.estado.terminado) mostrarTesoro();
       else aviso('El cofre solo se abre al completar las 10 islas.');
     });
+    // En el móvil el mapa se desliza en horizontal: lo centramos en la isla que se está viendo.
+    var cont = svg.parentNode;
+    if (cont.scrollWidth > cont.clientWidth + 4) {
+      var px = (POS[(S.arcoVisto || actual) - 1] || COFRE)[0] / 1000 * svg.clientWidth;
+      cont.scrollLeft = Math.max(0, px - cont.clientWidth / 2);
+    }
   }
 
   // ---------- Panel de arco ----------
