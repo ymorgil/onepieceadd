@@ -1,6 +1,5 @@
 // Música de fondo bajita con botón de silencio (se recuerda en el navegador).
-// Por defecto suena una melodía marinera tradicional de dominio público
-// ("What Shall We Do with the Drunken Sailor"), sintetizada aquí mismo con Web Audio.
+// Por defecto suena una melodía original de aventura, sintetizada aquí mismo con Web Audio.
 // Si en js/config.js pones MUSICA: 'img/tu-musica.mp3' (o una URL), se usa ese fichero.
 (function () {
   var CLAVE = 'granruta_musica';
@@ -8,16 +7,15 @@
   var silenciada = localStorage.getItem(CLAVE) === 'off';
   var iniciada = false, ctx = null, master = null, audio = null, temporizador = null;
 
-  // Notas (semitonos respecto a La4) y duración en corcheas. Melodía tradicional en re dórico.
-  var N = { D4: -7, E4: -5, F4: -4, G4: -2, A4: 0, B4: 2, C5: 3, D5: 5, R: null };
-  var FRASE_A = [['A4',2],['A4',1],['A4',1],['A4',2],['A4',1],['A4',1],['A4',2],['D4',2],['F4',2],['A4',2]];
-  var FRASE_B = [['G4',2],['G4',1],['G4',1],['G4',2],['G4',1],['G4',1],['G4',2],['C4',2],['E4',2],['G4',2]];
-  var FRASE_C = [['A4',2],['B4',1],['C5',1],['D5',2],['C5',1],['B4',1],['A4',2],['F4',2],['G4',2],['E4',2],['D4',4],['R',4]];
-  N.C4 = -9;
-  var MELODIA = [].concat(FRASE_A, FRASE_B, FRASE_A, FRASE_C);
-  var BAJO = ['D3','D3','C3','C3','D3','D3','A2','D3'];
-  var BAJO_N = { D3: -19, C3: -21, A2: -24 };
-  var CORCHEA = 0.2;                       // segundos
+  // Melodía original de aventura en Re mayor (compuesta para este juego), 8 compases de corcheas.
+  // Valores: semitonos respecto a La4; null = silencio.
+  var R = null;
+  var MELODIA = [
+    [5, 0, -3, 0, 5, 7, 9, 5], [10, 9, 7, 5, 2, 5, 10, 9], [7, 4, 0, 4, 7, 9, 12, 7], [9, 7, 5, 4, 5, R, 5, R],
+    [9, 12, 9, 5, 9, 12, 14, 12], [10, 14, 10, 7, 10, 9, 7, 5], [4, 7, 9, 7, 4, 0, 2, 4], [5, R, 0, R, 5, R, R, R]
+  ];
+  var RAIZ = [-19, -14, -12, -19, -19, -14, -12, -19];   // Re, Sol, La, Re…
+  var CORCHEA = 0.16;                                   // segundos (tempo animado)
 
   function frec(semi) { return 440 * Math.pow(2, semi / 12); }
 
@@ -31,16 +29,35 @@
     o.start(t); o.stop(t + dur);
   }
 
+  function golpe(t, grave) {
+    if (grave) {                                           // bombo
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+      g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.16);
+    } else {                                               // charles (ruido corto)
+      var len = Math.floor(ctx.sampleRate * 0.04), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g2 = ctx.createGain();
+      f.type = 'highpass'; f.frequency.value = 6000; g2.gain.value = 0.25;
+      src.buffer = buf; src.connect(f); f.connect(g2); g2.connect(master); src.start(t);
+    }
+  }
+
   function vuelta() {
-    var t = ctx.currentTime + 0.1, total = 0;
-    MELODIA.forEach(function (n) {
-      var d = n[1] * CORCHEA;
-      if (N[n[0]] !== null) { nota(N[n[0]], t + total, d, 'triangle', 0.9); nota(N[n[0]] + 12, t + total, d, 'sine', 0.15); }
-      total += d;
+    var t0 = ctx.currentTime + 0.1, k = 0;
+    MELODIA.forEach(function (compas, c) {
+      compas.forEach(function (semi, i) {
+        var t = t0 + k * CORCHEA;
+        if (semi !== null) { nota(semi, t, CORCHEA * 1.6, 'triangle', 0.8); nota(semi + 12, t, CORCHEA, 'square', 0.06); }
+        if (i % 2 === 0) nota(RAIZ[c] + (i % 4 === 2 ? 7 : 0), t, CORCHEA * 1.8, 'sawtooth', 0.12);   // bajo raíz-quinta
+        if (i % 4 === 0) nota(RAIZ[c] + 24 + 4, t, CORCHEA * 3.5, 'sine', 0.12);                     // acorde suave (3ª)
+        golpe(t, i % 4 === 0);
+        if (i % 2 === 1) golpe(t, false);
+        k++;
+      });
     });
-    var compas = total / BAJO.length;
-    BAJO.forEach(function (b, i) { nota(BAJO_N[b], t + i * compas, compas * 0.9, 'sine', 0.7); });
-    temporizador = setTimeout(vuelta, total * 1000 + 1200);   // pausa breve y vuelve a empezar
+    temporizador = setTimeout(vuelta, k * CORCHEA * 1000);
   }
 
   function arrancar() {
