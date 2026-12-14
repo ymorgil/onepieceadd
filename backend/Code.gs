@@ -15,6 +15,7 @@ var COLS = ['usuario', 'nombre', 'rol', 'sal', 'hash', 'intento', 'progreso', 'p
 var COLS_HIST = ['usuario', 'nombre', 'intento', 'puntos', 'terminado'];
 
 var ADMIN_INICIAL = { usuario: 'admin', clave: 'onepiece', nombre: 'Capitán (profesor)' };
+var PRUEBA_INICIAL = { usuario: 'prueba', clave: 'prueba', nombre: 'Usuario de prueba' };
 var TOTAL_RETOS = 100;
 var RETOS_POR_ARCO = 10;
 var PUNTOS = [30, 20, 10];   // 1.er, 2.º y 3.er intento
@@ -78,7 +79,7 @@ function conCandado(fn) {
 /** Ejecuta esta función una vez desde el editor para crear las hojas y el admin. */
 function instalar() {
   asegurarHojas();
-  Logger.log('Listo. Usuario admin / contraseña onepiece (cámbiala al entrar).');
+  Logger.log('Listo. Usuarios: admin / onepiece (cámbiala al entrar) y prueba / prueba.');
 }
 
 function libro() { return SpreadsheetApp.getActiveSpreadsheet(); }
@@ -100,6 +101,7 @@ function asegurarHojas() {
   }
   if (sh.getLastRow() < 2) {
     guardar(nuevoUsuario(ADMIN_INICIAL.usuario, ADMIN_INICIAL.nombre, ADMIN_INICIAL.clave, 'admin'));
+    guardar(nuevoUsuario(PRUEBA_INICIAL.usuario, PRUEBA_INICIAL.nombre, PRUEBA_INICIAL.clave, 'alumno'));
   }
 }
 

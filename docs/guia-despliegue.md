@@ -20,7 +20,8 @@ Las soluciones **no** están en la web pública: solo están en `Respuestas.gs`,
 5. Pulsa **Guardar** (icono del disquete).
 6. Arriba, en el desplegable de funciones, elige **`instalar`** y pulsa **Ejecutar**.
    - Google pedirá permisos: **Revisar permisos → tu cuenta → Configuración avanzada → Ir a … (no seguro) → Permitir**. Es normal: el script es tuyo y solo accede a esta hoja.
-   - Al terminar verás en la hoja dos pestañas nuevas: **Usuarios** (con el usuario `admin`) e **Historial**.
+   - Al terminar verás en la hoja dos pestañas nuevas: **Usuarios** (con los usuarios `admin` y `prueba`) e **Historial**.
+   - El usuario **`prueba`** (contraseña **`prueba`**) es un alumno de prueba para que juegues tú. Con 🔄 Nuevo intento lo reinicias tantas veces como quieras.
 
 ## 2. Publicar el servidor como aplicación web
 
