@@ -194,6 +194,73 @@
     return h + '</g>';
   }
 
+
+  // ---------- Dibujo de islas (original, SVG) ----------
+  function contorno(seed, rx, ry) {
+    var n = 11, pts = [];
+    for (var k = 0; k < n; k++) {
+      var ang = k / n * 2 * Math.PI;
+      var ruido = 0.78 + 0.32 * Math.abs(Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453 % 1);
+      pts.push([Math.cos(ang) * rx * ruido, Math.sin(ang) * ry * ruido]);
+    }
+    var d = '';
+    for (var i = 0; i < n; i++) {
+      var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      if (i === 0) d = 'M' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1);
+      var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      var c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ' C' + c1[0].toFixed(1) + ',' + c1[1].toFixed(1) + ' ' + c2[0].toFixed(1) + ',' + c2[1].toFixed(1) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+    }
+    return d + 'Z';
+  }
+  function palmera(x, y, e) {
+    e = e || 1;
+    return '<g transform="translate(' + x + ',' + y + ') scale(' + e + ')"><path d="M0,0 q2,-8 1,-15" stroke="#6b4a24" stroke-width="2" fill="none"/>' +
+      '<path d="M1,-15 q-8,-3 -11,3 M1,-15 q8,-3 11,3 M1,-15 q-5,-7 -10,-5 M1,-15 q6,-7 10,-5" stroke="#2f7d3a" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>';
+  }
+  function monte(x, y, w, hgt, color, nieve) {
+    var h = '<path d="M' + (x - w) + ',' + y + ' L' + x + ',' + (y - hgt) + ' L' + (x + w) + ',' + y + 'Z" fill="' + color + '" stroke="rgba(0,0,0,.35)" stroke-width=".8"/>';
+    if (nieve) h += '<path d="M' + (x - w * .3) + ',' + (y - hgt * .7) + ' L' + x + ',' + (y - hgt) + ' L' + (x + w * .3) + ',' + (y - hgt * .7) + ' l-3,3 l-3,-2 l-3,2z" fill="#fff"/>';
+    return h;
+  }
+  // Paleta por isla: [arena, vegetación, sombra de vegetación]
+  var PALETA = {
+    1: ['#e9d18f', '#4a9a4f', '#33763a'], 2: ['#e2cc92', '#5aa05a', '#3d7d41'], 3: ['#cdbb94', '#7e7a72', '#5e5a53'],
+    4: ['#f0d27a', '#e3b45a', '#c99640'], 5: ['#f4f7fb', '#ffffff', '#d7e3ef'], 6: ['#a9a39a', '#5d5a57', '#3e3c3a'],
+    7: ['#f3c9d4', '#e98fa6', '#c86a85'], 8: ['#e5cf95', '#4f8f45', '#2f6a2d'], 9: ['#8f8a99', '#4b3f5c', '#2f2740'],
+    10: ['#f2d98a', '#5aa55a', '#3c8040']
+  };
+  function dibujoIsla(n) {
+    var c = PALETA[n], h = '';
+    var costa = contorno(n * 3.1, 34, 22), interior = contorno(n * 5.7, 24, 14);
+    h += '<path d="' + contorno(n * 3.1, 46, 32) + '" fill="url(#bajio)"/>';
+    h += '<path class="isla-costa" d="' + costa + '" fill="' + c[0] + '" stroke="#9c7f48" stroke-width="1.5" filter="url(#sombra-isla)"/>';
+    h += '<path d="' + interior + '" fill="' + c[1] + '" transform="translate(0,-2)"/>';
+    h += '<path d="' + contorno(n * 9.3, 14, 7) + '" fill="' + c[2] + '" transform="translate(4,-3)" opacity=".7"/>';
+    switch (n) {
+      case 1: h += palmera(-8, -2) + palmera(10, 4, .8); break;                                                   // Isla Dawn
+      case 2: [[-10, 0], [-2, -4], [7, 1]].forEach(function (q) {                                               // Loguetown: casitas
+        h += '<rect x="' + q[0] + '" y="' + (q[1] - 6) + '" width="7" height="6" fill="#f3ead6" stroke="#5a3b1e" stroke-width=".6"/>' +
+             '<path d="M' + (q[0] - 1) + ',' + (q[1] - 6) + ' l4.5,-4 l4.5,4z" fill="#b5452c"/>'; }); break;
+      case 3: h += monte(0, 4, 16, 26, '#8b8580', true) + monte(-12, 6, 9, 14, '#76716b'); break;               // Reverse Mountain
+      case 4: h += '<path d="M-4,4 L6,-12 L16,4Z" fill="#d9a441" stroke="#9b7025" stroke-width=".8"/><path d="M6,-12 L16,4 L10,4Z" fill="#b98a33"/>' +
+                   '<path d="M-20,6 q8,-6 16,0" stroke="#c99640" stroke-width="1.5" fill="none"/>' + palmera(-12, 2, .7); break; // Alabasta
+      case 5: h += '<g opacity=".95"><circle cx="-10" cy="-4" r="8" fill="#fff"/><circle cx="2" cy="-8" r="10" fill="#fff"/><circle cx="13" cy="-3" r="7" fill="#fff"/></g>' +
+                   '<path d="M-5,-8 l3,-9 l3,9" fill="#f0b93a"/>'; break;                                              // Skypiea
+      case 6: h += '<rect x="-9" y="-20" width="18" height="24" fill="#4a4744" stroke="#222" stroke-width=".8"/>' +
+                   '<path d="M-9,-20 l3,-4 l3,4 l3,-4 l3,4 l3,-4 l3,4" fill="#4a4744" stroke="#222" stroke-width=".8"/>' +
+                   '<path d="M-5,-14 v6 M0,-14 v6 M5,-14 v6" stroke="#111" stroke-width="1.5"/>'; break;           // Impel Down
+      case 7: h += '<circle cx="0" cy="-6" r="20" fill="rgba(160,230,255,.25)" stroke="rgba(220,250,255,.8)" stroke-width="1.2"/>' +
+                   '<path d="M-6,4 v-8 M-6,-2 l-4,-4 M-6,-1 l4,-5 M6,4 v-10 M6,-3 l4,-4" stroke="#ff7a8a" stroke-width="2" stroke-linecap="round" fill="none"/>'; break; // Isla Gyojin
+      case 8: h += monte(6, 2, 14, 22, '#5f6b74', true) + '<circle cx="-12" cy="-2" r="5" fill="#f2a7c3"/><circle cx="-6" cy="2" r="4" fill="#ee93b5"/>' +
+                   '<path d="M-20,6 h10 M-18,6 v-7 M-12,6 v-7 M-20,-1 h10" stroke="#c0392b" stroke-width="1.6"/>'; break; // Wano
+      case 9: h += '<path d="M0,4 v-16 M0,-6 l-7,-6 M0,-9 l6,-7 M-7,-12 l-3,-2 M6,-16 l3,-1" stroke="#2a2233" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+                   '<path d="M8,-2 q3,-8 6,0 v4 l-1.5,-1.5 l-1.5,1.5 l-1.5,-1.5 l-1.5,1.5z" fill="rgba(240,240,255,.85)"/>'; break; // Thriller Bark
+      case 10: h += palmera(-10, 0) + '<path d="M5,-6 l8,8 M13,-6 l-8,8" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round"/>'; break; // Laugh Tale
+    }
+    return h;
+  }
+
   function renderMapa() {
     var actual = arcoActual();
     var todos = POS.concat([COFRE]);
@@ -246,14 +313,12 @@
       var cls = 'isla' + (bloq ? ' bloqueada' : '') + (hecho ? ' hecha' : '') + (a.id === S.arcoVisto ? ' seleccionada' : '') + (a.id === actual && !S.estado.terminado ? ' en-curso' : '');
       h += '<g class="' + cls + '" data-arco="' + a.id + '" transform="translate(' + x + ',' + y + ')" tabindex="0" role="button" aria-label="' + esc(a.isla) + '">';
       h += '<title>' + esc(a.isla + ' — ' + a.tema) + '</title>';
-      h += '<circle r="' + (R_ISLA + 14) + '" fill="url(#bajio)"/>';
-      h += '<g filter="url(#sombra-isla)"><circle class="isla-aro" r="' + (R_ISLA + 3) + '"/>';
-      h += '<image class="isla-foto" href="' + fotoArco(a.id, 160) + '" x="' + (-R_ISLA) + '" y="' + (-R_ISLA) + '" width="' + (2 * R_ISLA) + '" height="' + (2 * R_ISLA) + '" clip-path="url(#clip-isla)" preserveAspectRatio="xMidYMid slice"/></g>';
-      h += '<circle cx="' + (-R_ISLA + 4) + '" cy="' + (-R_ISLA + 4) + '" r="10" class="isla-num-fondo"/>';
-      h += '<text class="num-isla" x="' + (-R_ISLA + 4) + '" y="' + (-R_ISLA + 9) + '">' + a.id + '</text>';
-      h += '<text class="nombre-isla" x="0" y="' + (R_ISLA + 18) + '">' + esc(nombreCorto(a.isla)) + '</text>';
-      if (hecho) h += '<text x="' + (R_ISLA - 12) + '" y="' + (-R_ISLA + 6) + '" font-size="18">🚩</text>';
-      if (bloq) h += '<text x="0" y="7" font-size="20" text-anchor="middle">🔒</text>';
+      h += '<g transform="scale(1.25)">' + dibujoIsla(a.id) + '</g>';
+      h += '<circle cx="-30" cy="-22" r="10" class="isla-num-fondo"/>';
+      h += '<text class="num-isla" x="-30" y="-17">' + a.id + '</text>';
+      h += '<text class="nombre-isla" x="0" y="' + (R_ISLA + 16) + '">' + esc(nombreCorto(a.isla)) + '</text>';
+      if (hecho) h += '<text x="16" y="-18" font-size="18">🚩</text>';
+      if (bloq) h += '<text x="0" y="8" font-size="18" text-anchor="middle">🔒</text>';
       h += '</g>';
     });
 

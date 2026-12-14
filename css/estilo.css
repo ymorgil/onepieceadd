@@ -87,16 +87,13 @@ input:focus, textarea:focus { outline: 3px solid rgba(224,165,38,.5); border-col
 #mapa .titulo-mapa { font-family: "Pirata One", Georgia, serif; font-size: 24px; fill: #fff3d6;
   paint-order: stroke; stroke: rgba(0,0,0,.55); stroke-width: 3px; }
 #mapa .isla { cursor: pointer; }
-#mapa .isla-aro { fill: #fff3d6; stroke: #3b2a1a; stroke-width: 2; }
-#mapa .isla.hecha .isla-aro { fill: var(--oro); }
-#mapa .isla.en-curso .isla-aro { fill: #fff3d6; stroke: var(--oro); stroke-width: 3; animation: brillo 1.8s ease-in-out infinite; }
-@keyframes brillo { 50% { stroke-width: 6; } }
+#mapa .isla.en-curso .isla-costa { stroke: var(--oro); stroke-width: 3; animation: brillo 1.8s ease-in-out infinite; }
+@keyframes brillo { 50% { stroke-width: 5; } }
 #mapa .isla.bloqueada { cursor: not-allowed; }
-#mapa .isla.bloqueada .isla-foto { filter: grayscale(1) brightness(.55); }
-#mapa .isla.bloqueada .isla-aro { fill: #8a8f94; }
+#mapa .isla.bloqueada > g { filter: grayscale(1) brightness(.75); }
 #mapa .isla.cofre.bloqueada { opacity: .6; }
-#mapa .isla:not(.bloqueada):hover .isla-aro { stroke: #fff; stroke-width: 4; }
-#mapa .isla.seleccionada .isla-aro { stroke: #fff; stroke-width: 4; }
+#mapa .isla:not(.bloqueada):hover .isla-costa { stroke: #fff; stroke-width: 3; }
+#mapa .isla.seleccionada .isla-costa { stroke: #fff; stroke-width: 3; }
 #mapa .isla-num-fondo { fill: #3b2a1a; stroke: #fff3d6; stroke-width: 1.5; }
 #mapa .nombre-isla { font-family: "Pirata One", Georgia, serif; font-size: 15px; fill: #fff; text-anchor: middle;
   paint-order: stroke; stroke: rgba(0,0,0,.75); stroke-width: 3.5px; }
