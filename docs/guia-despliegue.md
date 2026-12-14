@@ -110,3 +110,7 @@ python -m http.server 8765
 ```
 
 y abre <http://127.0.0.1:8765/_privado/prueba.html> (usuario `admin`, contraseña `onepiece`). Si cambias `backend/Code.gs` o `Respuestas.gs`, copia antes los archivos a `_privado/Code.js` y `_privado/Respuestas.js`.
+
+## Publicar cambios sin problemas de caché
+
+Al cambiar CSS o JS, sube el número en `version.txt` y en `index.html` (`VERSION_WEB` y los `?v=`). Los navegadores con una versión antigua guardada se recargan solos con la nueva.
