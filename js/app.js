@@ -241,7 +241,7 @@
     // Cofre final
     var abierto = S.estado.terminado;
     h += '<g class="isla cofre' + (abierto ? ' hecha' : ' bloqueada') + '" data-cofre="1" transform="translate(' + COFRE[0] + ',' + COFRE[1] + ')" tabindex="0" role="button" aria-label="Cofre del gran tesoro">';
-    h += '<title>El gran tesoro de Bin Royer</title>';
+    h += '<title>El gran tesoro de Gol D. Roger</title>';
     h += '<circle r="26" fill="url(#bajio)"/>';
     h += '<ellipse cx="0" cy="14" rx="24" ry="8" fill="#e8cf8f" stroke="#b8975a"/>';
     h += '<rect x="-15" y="-4" width="30" height="17" rx="3" fill="#7a4a1e" stroke="#3b2a1a" stroke-width="1.5"/>';
@@ -516,8 +516,8 @@
       h += '<h2>¡Enhorabuena! Has conquistado ' + esc(a.isla) + '</h2>';
       h += '<p>Has conseguido <b>' + pts + ' de 300 puntos</b> en esta isla. ';
       h += arco < 10
-        ? 'Sigue navegando por la Gran Ruta: <b>pronto conseguirás el gran tesoro de Bin Royer</b>. ⚓</p>'
-        : '¡Has llegado al final de la Gran Ruta! <b>El gran tesoro de Bin Royer te espera.</b> 🧰</p>';
+        ? 'Sigue navegando por la Gran Ruta: <b>pronto conseguirás el gran tesoro de Gol D. Roger</b>. ⚓</p>'
+        : '¡Has llegado al final de la Gran Ruta! <b>El gran tesoro de Gol D. Roger te espera.</b> 🧰</p>';
       h += '</div>';
     } else {
       h += '<h2>📜 ' + esc(a.isla) + '</h2>';
@@ -545,7 +545,7 @@
       '<rect x="100" y="95" width="20" height="26" rx="3" fill="#e0a526" stroke="#3b2a1a" stroke-width="3"/>' +
       '<g class="tapa"><path d="M36 88 q74 -60 148 0z" fill="#9a5f28" stroke="#3b2a1a" stroke-width="4"/>' +
       '<path d="M60 72 q50 -36 100 0" fill="none" stroke="#e0a526" stroke-width="5"/></g></svg>';
-    h += '<h2>¡Has encontrado el gran tesoro de Bin Royer!</h2>';
+    h += '<h2>¡Has encontrado el gran tesoro de Gol D. Roger!</h2>';
     h += '<p>Has completado las 10 islas y los 100 retos de la Gran Ruta del Scripting.</p>';
     h += '<p class="marcador-final">' + e.puntos + ' / ' + MAX_PUNTOS + ' pts</p>';
     h += '<p>Tu botín equivale a <b>' + extra + ' puntos extra</b> (puntos ÷ 3000).</p>';

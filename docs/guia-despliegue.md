@@ -74,7 +74,7 @@ En uno o dos minutos la web estará lista en **<https://ymorgil.github.io/onepie
 - 10 islas (arcos) × 10 retos = **100 retos**. Cada isla gira en torno a un gran script de administración de sistemas.
 - Cada reto tiene **3 intentos**: 30 puntos a la primera, 20 a la segunda, 10 a la tercera. Si falla los tres, se muestra la solución con su explicación y obtiene 0 puntos.
 - Los retos se hacen **en orden**: el servidor no deja saltarse ninguno ni repetir uno ya terminado (recargar la página no da intentos extra).
-- Al terminar cada isla aparece el **script completo con sus explicaciones**, la enhorabuena y el aviso de que pronto conseguirá el gran tesoro de Bin Royer. Los scripts de islas ya conquistadas se pueden volver a consultar.
+- Al terminar cada isla aparece el **script completo con sus explicaciones**, la enhorabuena y el aviso de que pronto conseguirá el gran tesoro de Gol D. Roger. Los scripts de islas ya conquistadas se pueden volver a consultar.
 - Al acabar las 100 aparece el **cofre del tesoro** con la puntuación sobre **3000** y su equivalente en punto extra (puntos ÷ 3000, por ejemplo 2450 → 0,81).
 - **Ranking** compartido: «Travesía actual» (puntos del intento en curso) y «Tesoros encontrados» (todas las partidas terminadas).
 
