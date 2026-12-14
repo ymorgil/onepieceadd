@@ -8,8 +8,8 @@ window.CONFIG = {
   // Si dejas una posición vacía ('') se usa la foto libre que viene por defecto.
   // Usa solo imágenes que tengas derecho a publicar (la web es pública).
   FONDO_MAPA: '',          // ej.: 'img/mapa.jpg'
-  MUSICA: '',              // ej.: 'img/musica.mp3' (si está vacío suena la melodía de aventura del juego)
-  IMAGEN_BARCO: '',        // ej.: 'img/barco.png' (mejor PNG con fondo transparente)
+  MUSICA: 'img/fondo.mp3',              // ej.: 'img/musica.mp3' (si está vacío suena la melodía de aventura del juego)
+  IMAGEN_BARCO: 'img/barco.png',        // ej.: 'img/barco.png' (mejor PNG con fondo transparente)
   IMAGENES_ARCO: [         // una por isla, en orden (1 Isla Dawn ... 10 Laugh Tale)
     '', '', '', '', '', '', '', '', '', ''
   ],
