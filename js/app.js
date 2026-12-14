@@ -162,7 +162,9 @@
     '1572583949319-3d1ea748e486', // 9 Espíritus: faro de noche
     '1602503875398-23215561eabc'  // 10 Tesoro: monedas de oro
   ];
-  function fotoArco(a, w) { return foto(FOTOS[a - 1], w || 240, w || 240); }
+  // Imágenes propias opcionales (js/config.js → IMAGENES_ARCO y FONDO_MAPA): sustituyen a las de Unsplash.
+  function propia(k) { var c = window.CONFIG || {}; return k === 0 ? c.FONDO_MAPA : (c.IMAGENES_ARCO || [])[k - 1]; }
+  function fotoArco(a, w) { return propia(a) || foto(FOTOS[a - 1], w || 240, w || 240); }
 
   var POS = [[70, 178], [160, 92], [255, 182], [350, 95], [445, 185], [540, 95], [635, 182], [730, 92], [825, 178], [905, 95]];
   var COFRE = [968, 200];
@@ -203,7 +205,7 @@
     h += '<filter id="sombra-isla" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".55"/></filter>';
     h += '</defs>';
     // Mar realista (foto) + viñeta + retícula de carta náutica
-    h += '<image href="' + foto(FONDO_MAPA, 2000, 560) + '" x="0" y="0" width="1000" height="280" preserveAspectRatio="xMidYMid slice"/>';
+    h += '<image href="' + (propia(0) || foto(FONDO_MAPA, 2000, 560)) + '" x="0" y="0" width="1000" height="280" preserveAspectRatio="xMidYMid slice"/>';
     h += '<rect width="1000" height="280" fill="#0b3550" opacity=".28"/>';
     h += '<rect width="1000" height="280" fill="url(#vineta)"/>';
     for (var gx = 100; gx < 1000; gx += 100) h += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="280" stroke="rgba(255,240,200,.08)"/>';
@@ -497,7 +499,7 @@
     if (celebrar) {
       var pts = puntosArco(arco);
       h += '<div class="felicitacion"><p class="grande">🏝️🚩</p>';
-      h += '<h2>¡Enhorabuena! Has conquistado la ' + esc(a.isla) + '</h2>';
+      h += '<h2>¡Enhorabuena! Has conquistado ' + esc(a.isla) + '</h2>';
       h += '<p>Has conseguido <b>' + pts + ' de 300 puntos</b> en esta isla. ';
       h += arco < 10
         ? 'Sigue navegando por la Gran Ruta: <b>pronto conseguirás el gran tesoro de Bin Royer</b>. ⚓</p>'

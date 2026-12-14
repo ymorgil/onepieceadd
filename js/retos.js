@@ -3,70 +3,70 @@
 window.ARCOS = [
  {
   "id": 1,
-  "isla": "Isla del Amanecer",
+  "isla": "Isla Dawn",
   "tema": "Variables, parámetros y read",
   "descripcion": "Todo pirata empieza alistándose. Aquí aprenderás a escribir tu primer script: variables, parámetros y lectura del teclado.",
   "fichero": "bienvenida.sh"
  },
  {
   "id": 2,
-  "isla": "Isla de los Pergaminos",
+  "isla": "Loguetown",
   "tema": "Leer ficheros línea a línea",
   "descripcion": "En esta isla se guardan los registros de la tripulación. Aprenderás a leer un fichero línea a línea y a separar sus campos.",
   "fichero": "lista_tripulantes.sh"
  },
  {
   "id": 3,
-  "isla": "Isla de las Bifurcaciones",
+  "isla": "Reverse Mountain",
   "tema": "Condicionales: if, test y case",
   "descripcion": "Los caminos se separan: aquí tu script tendrá que tomar decisiones con if, elif, else, test y case.",
   "fichero": "revisa_barco.sh"
  },
  {
   "id": 4,
-  "isla": "Isla del Remolino",
+  "isla": "Alabasta",
   "tema": "Bucles: for, while y copias de seguridad",
   "descripcion": "Las corrientes dan vueltas y vueltas… como los bucles. Harás copias de seguridad de todas las carpetas de la tripulación.",
   "fichero": "copia_bitacora.sh"
  },
  {
   "id": 5,
-  "isla": "Isla de los Reclutas",
+  "isla": "Skypiea",
   "tema": "Alta masiva de usuarios",
   "descripcion": "¡Llegan nuevos reclutas! Cada fichero de la carpeta de fichas es un usuario, y cada línea, una carpeta que hay que crearle en su home.",
   "fichero": "alta_tripulacion.sh"
  },
  {
   "id": 6,
-  "isla": "Isla de los Candados",
+  "isla": "Impel Down",
   "tema": "Permisos, grupos y propietarios",
   "descripcion": "En esta isla todo está bajo llave. Prepararás una carpeta compartida de proyecto con sus grupos y permisos.",
   "fichero": "candados.sh"
  },
  {
   "id": 7,
-  "isla": "Isla de las Corrientes",
+  "isla": "Isla Gyojin",
   "tema": "Tuberías y filtros: grep, cut, sort, uniq, awk",
   "descripcion": "Las corrientes llevan los datos de un comando a otro. Analizarás el registro del puerto con tuberías y filtros.",
   "fichero": "vigia_puerto.sh"
  },
  {
   "id": 8,
-  "isla": "Isla del Timonel",
+  "isla": "Wano",
   "tema": "Funciones y menús",
   "descripcion": "Quien lleva el timón necesita un buen panel de mando. Construirás un menú de administración con funciones.",
   "fichero": "timonel.sh"
  },
  {
   "id": 9,
-  "isla": "Isla de los Espíritus",
+  "isla": "Thriller Bark",
   "tema": "Procesos, señales y cron",
   "descripcion": "De noche aparecen los espíritus… y los procesos que se cuelgan. Montarás una guardia nocturna que vigila un servicio.",
   "fichero": "guardia_nocturna.sh"
  },
  {
   "id": 10,
-  "isla": "Isla del Tesoro",
+  "isla": "Laugh Tale",
   "tema": "El gran script: getopts, arrays y CSV",
   "descripcion": "¡La última isla! Aquí se esconde el tesoro. Usarás todo lo aprendido en un gestor de altas y bajas masivas desde un CSV.",
   "fichero": "gestor_tripulacion.sh"
