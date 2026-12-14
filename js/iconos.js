@@ -37,6 +37,43 @@
     return h;
   }
 
+  // Frutas misteriosas inventadas: forma, color, dibujo de la piel y un emblema de su poder.
+  var EMBLEMA = [
+    '<path d="M50,6 C58,16 62,20 56,28 C64,26 64,16 62,12 C70,20 66,34 50,36 C34,34 32,22 40,14 C40,20 42,24 46,26 C42,18 46,12 50,6Z" fill="#ff7a2a" stroke="#b33a0e" stroke-width="1.4"/>', // fuego
+    '<path d="M50,8 v26 M39,14 l22,14 M61,14 l-22,14" stroke="#7fd0ff" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="21" r="3" fill="#fff"/>',             // hielo
+    '<path d="M54,4 L40,22 L50,22 L44,36 L62,16 L52,16 L58,4Z" fill="#ffe14d" stroke="#b98a12" stroke-width="1.4"/>',                                             // rayo
+    '<circle cx="44" cy="18" r="7" fill="rgba(170,225,255,.7)" stroke="#3f86c9" stroke-width="1.4"/><circle cx="58" cy="12" r="5" fill="rgba(170,225,255,.7)" stroke="#3f86c9" stroke-width="1.4"/><circle cx="60" cy="26" r="4" fill="rgba(170,225,255,.7)" stroke="#3f86c9" stroke-width="1.4"/>', // burbujas
+    '<path d="M50,4 l4,10 l11,1 l-8,7 l3,11 l-10,-6 l-10,6 l3,-11 l-8,-7 l11,-1z" fill="#ffd84d" stroke="#b98a12" stroke-width="1.4"/>',                           // estrella
+    '<path d="M40,30 q-8,-8 0,-14 q4,-8 12,-4 q8,-6 12,2 q8,4 2,12" fill="#d8d4cf" stroke="#8a8580" stroke-width="1.4"/>',                                       // humo
+    '<path d="M36,30 q14,-30 28,0" fill="none" stroke="#e0607e" stroke-width="5" stroke-linecap="round"/><path d="M36,30 q14,-30 28,0" fill="none" stroke="#ffd0dc" stroke-width="1.6" stroke-linecap="round"/>', // goma elástica
+    ''
+  ];
+  var TONO = [['#ff8a3d', '#c4541a'], ['#8a5cd6', '#5a3596'], ['#3fb6a8', '#22796f'], ['#f2c230', '#b98a12'], ['#7fc4ff', '#3f86c9'], ['#6c6f77', '#3d3f45'],
+              ['#ff6f91', '#c13d62'], ['#d84a3a', '#8f2a1f'], ['#9b7bd1', '#5d3f93'], ['#ffd84d', '#d19b0f'], ['#64c46a', '#2f7a35'], ['#4a5ad8', '#2a338f']];
+  function puntos(c) { return '<circle cx="38" cy="50" r="3.5" fill="' + c + '"/><circle cx="58" cy="46" r="3" fill="' + c + '"/><circle cx="48" cy="64" r="4" fill="' + c + '"/><circle cx="64" cy="66" r="3" fill="' + c + '"/><circle cx="36" cy="70" r="2.5" fill="' + c + '"/>'; }
+  function rayas(c) { return '<path d="M30,50 q20,-8 40,0 M28,62 q22,-8 44,0 M32,74 q18,-6 36,0" fill="none" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round"/>'; }
+  function zigzag(c) { return '<path d="M30,52 l6,-6 l6,6 l6,-6 l6,6 l6,-6 l6,6 M30,68 l6,-6 l6,6 l6,-6 l6,6 l6,-6 l6,6" fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linejoin="round"/>'; }
+  function frutaNueva(h) {
+    var c = TONO[h % TONO.length];
+    var formas = [
+      '<circle cx="50" cy="58" r="25"/>',
+      '<path d="M50,30 C68,30 74,46 72,60 C70,78 60,86 50,86 C40,86 30,78 28,60 C26,46 32,30 50,30Z"/>',
+      '<path d="M50,32 C64,28 78,40 76,58 C74,78 62,86 50,86 C38,86 26,78 24,58 C22,40 36,28 50,32Z"/>',
+      '<path d="M30,44 C40,30 62,28 72,42 C82,56 74,82 52,86 C30,90 20,60 30,44Z"/>',
+      '<ellipse cx="50" cy="60" rx="21" ry="27"/>',
+      '<path d="M50,30 C60,40 76,44 74,60 C72,80 60,86 50,86 C40,86 28,80 26,60 C24,44 40,40 50,30Z"/>'
+    ];
+    var dibujos = [function (k) { return espiral(41, 55, 10, k) + espiral(60, 67, 9, k) + espiral(52, 77, 6, k); }, puntos, rayas, zigzag];
+    var hh = '<g fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2.5">' + formas[(h >> 4) % formas.length] + '</g>';
+    hh += dibujos[(h >> 7) % dibujos.length](c[1]);
+    hh += '<path d="M50,33 q-2,-8 4,-12" fill="none" stroke="#4d3a20" stroke-width="3" stroke-linecap="round"/>';
+    hh += '<path d="M53,23 q12,-6 18,4 q-10,6 -18,-4z" fill="#4f9f45" stroke="#2f6a2d" stroke-width="1.2"/>';
+    hh += '<ellipse cx="40" cy="44" rx="5" ry="3" fill="rgba(255,255,255,.55)" transform="rotate(-30 40 44)"/>';
+    var em = EMBLEMA[(h >> 10) % EMBLEMA.length];
+    if (em) hh = '<g transform="translate(-24,6) scale(.8)">' + em + '</g>' + hh;
+    return hh;
+  }
+
   // Estilo chibi de anime de aventuras: trazo negro grueso, colores vivos, mirada decidida y sonrisa enérgica.
   var T = 'stroke="#111" stroke-width="2.2" stroke-linejoin="round"';
   function figura(piel, ropa, extra, opc) {
@@ -115,14 +152,28 @@
   }
   function pendientes(col) { return '<circle cx="24" cy="60" r="2.8" fill="' + col + '" stroke="#111" stroke-width="1.2"/><circle cx="76" cy="60" r="2.8" fill="' + col + '" stroke="#111" stroke-width="1.2"/>'; }
 
+  var PEINADO_CHICO = [
+    function (c) { return '<path d="M22,44 L20,24 L30,30 L34,14 L44,24 L52,10 L58,24 L68,14 L70,30 L80,24 L78,44 C70,30 30,30 22,44Z" fill="' + c + '" ' + T + '/>'; },   // de punta
+    function (c) { return '<path d="M22,44 C18,16 82,16 78,44 C70,32 58,30 50,36 C42,30 30,32 22,44Z" fill="' + c + '" ' + T + '/>'; },                                    // corto
+    function (c) { return '<circle cx="50" cy="26" r="20" fill="' + c + '" ' + T + '/><circle cx="30" cy="32" r="12" fill="' + c + '" ' + T + '/><circle cx="70" cy="32" r="12" fill="' + c + '" ' + T + '/><path d="M24,42 C30,32 70,32 76,42" fill="' + c + '"/>'; }, // afro
+    function (c) { return '<path d="M24,44 C24,30 76,30 76,44 C66,36 34,36 24,44Z" fill="' + c + '" ' + T + '/><path d="M42,32 L46,6 L50,30 L54,6 L58,32Z" fill="' + c + '" ' + T + '/>'; }, // cresta
+    function (c) { return '<path d="M22,44 C18,18 82,18 78,44 C72,34 30,34 22,44Z" fill="' + c + '" ' + T + '/><path d="M78,36 q14,10 8,30 q-6,-10 -10,-22z" fill="' + c + '" ' + T + '/>'; } // coleta
+  ];
+  var PEINADO_CHICA = [
+    function (c) { return { detras: '<path d="M20,40 C16,70 22,86 32,84 L68,84 C78,86 84,70 80,40Z" fill="' + c + '" ' + T + '/>' }; },  // melena larga
+    function (c) { return { detras: '<circle cx="18" cy="46" r="10" fill="' + c + '" ' + T + '/><path d="M12,52 q-4,18 6,26 q2,-14 6,-22z" fill="' + c + '" ' + T + '/><circle cx="82" cy="46" r="10" fill="' + c + '" ' + T + '/><path d="M88,52 q4,18 -6,26 q-2,-14 -6,-22z" fill="' + c + '" ' + T + '/>' }; }, // coletas
+    function (c) { return { detras: '<path d="M20,40 C16,60 22,70 30,68 L70,68 C78,70 84,60 80,40Z" fill="' + c + '" ' + T + '/>' }; },  // media melena
+    function (c) { return { detras: '<circle cx="50" cy="12" r="11" fill="' + c + '" ' + T + '/>' }; }                                    // moño
+  ];
+
   function chico(h) {
     var pelo = PELO[h % 8], ropa = ROPA[(h >> 3) % 8];
-    var mechones = '<path d="M22,44 L20,24 L30,30 L34,14 L44,24 L52,10 L58,24 L68,14 L70,30 L80,24 L78,44 C70,30 30,30 22,44Z" fill="' + pelo + '" ' + T + '/>';
+    var mechones = PEINADO_CHICO[(h >> 17) % PEINADO_CHICO.length](pelo);
     return figura(PIEL[(h >> 6) % PIEL.length], ropa, mechones + tocado(h >> 9, MANCHA[(h >> 12) % 4]), { cicatriz: (h >> 14) % 3 === 0, capa: (h >> 16) % 3 === 0 ? '#1d3f8f' : '' });
   }
   function chica(h) {
     var pelo = PELO[h % 8], ropa = ROPA[(h >> 3) % 8];
-    var melena = '<path d="M20,40 C16,70 22,86 32,84 L68,84 C78,86 84,70 80,40Z" fill="' + pelo + '" ' + T + '/>';
+    var melena = PEINADO_CHICA[(h >> 17) % PEINADO_CHICA.length](pelo).detras;
     var flequillo = '<path d="M22,46 C20,18 80,18 78,46 C72,34 62,30 54,34 C46,28 34,32 22,46Z" fill="' + pelo + '" ' + T + '/>';
     var extra = flequillo + ((h >> 9) % 2 ? tocado(h >> 10, MANCHA[(h >> 12) % 4]) : '<circle cx="72" cy="30" r="5" fill="#ff7aa8" stroke="#111" stroke-width="1.3"/><circle cx="72" cy="30" r="1.8" fill="#f0b93a"/>');
     return figura(PIEL[(h >> 6) % PIEL.length], ropa, extra + pendientes('#f0b93a'), { detras: melena, cejas: 'suaves', pestanas: true, capa: (h >> 16) % 3 === 0 ? '#8e44ad' : '' });
@@ -137,18 +188,52 @@
       encima: '<path d="M44,26 L54,6 L60,28Z" fill="#7fa6c4" ' + T + '/><path d="M70,50 v6 M73,49 v6" stroke="#4f7896" stroke-width="1.5"/>' },
     { n: 'oso',     piel: '#7a5230', hocico: '#d8b88e', nariz: '#2b2b33', orejas: '<circle cx="28" cy="28" r="8" fill="#7a5230" ' + T + '/><circle cx="72" cy="28" r="8" fill="#7a5230" ' + T + '/>', encima: '' },
     { n: 'zorro',   piel: '#d9622b', hocico: '#fff', nariz: '#2b2b33', orejas: '<path d="M22,38 L22,8 L44,26Z M78,38 L78,8 L56,26Z" fill="#d9622b" ' + T + '/><path d="M26,30 L26,16 L36,26Z M74,30 L74,16 L64,26Z" fill="#2b2b33"/>', encima: '' },
+    { n: 'mono',    piel: '#8a5a3a', hocico: '#f1d3ae', nariz: '#5a3216', orejas: '<circle cx="18" cy="50" r="8" fill="#8a5a3a" ' + T + '/><circle cx="82" cy="50" r="8" fill="#8a5a3a" ' + T + '/><circle cx="18" cy="50" r="4" fill="#f1d3ae"/><circle cx="82" cy="50" r="4" fill="#f1d3ae"/>', encima: '' },
+    { n: 'lobo',    piel: '#8c939c', hocico: '#eceff2', nariz: '#2b2b33', orejas: '<path d="M22,38 L20,6 L44,24Z M78,38 L80,6 L56,24Z" fill="#8c939c" ' + T + '/><path d="M26,30 L25,16 L36,25Z M74,30 L75,16 L64,25Z" fill="#eceff2"/>', encima: '' },
+    { n: 'rana',    piel: '#6cbf4a', hocico: '#b6e39a', nariz: '#2f6a2d', orejas: '<circle cx="34" cy="26" r="10" fill="#6cbf4a" ' + T + '/><circle cx="66" cy="26" r="10" fill="#6cbf4a" ' + T + '/>', encima: '' },
+    { n: 'panda',   piel: '#f6f6f6', hocico: '#fff', nariz: '#2b2b33', orejas: '<circle cx="27" cy="28" r="9" fill="#2b2b33" ' + T + '/><circle cx="73" cy="28" r="9" fill="#2b2b33" ' + T + '/>',
+      mancha: '<ellipse cx="38" cy="51" rx="8" ry="9" fill="#2b2b33" transform="rotate(20 38 51)"/><ellipse cx="62" cy="51" rx="8" ry="9" fill="#2b2b33" transform="rotate(-20 62 51)"/>', encima: '' },
+    { n: 'león',    piel: '#e9b44c', hocico: '#f7e2b0', nariz: '#6b3f1d', orejas: '<circle cx="50" cy="48" r="38" fill="#a8551e" ' + T + '/><circle cx="28" cy="24" r="7" fill="#e9b44c" ' + T + '/><circle cx="72" cy="24" r="7" fill="#e9b44c" ' + T + '/>', encima: '' },
+    { n: 'pingüino', piel: '#2b3440', hocico: '#ffffff', nariz: '#f0a030', orejas: '',
+      mancha: '<path d="M28,54 C28,40 44,40 50,46 C56,40 72,40 72,54 C72,68 60,72 50,72 C40,72 28,68 28,54Z" fill="#fff"/>', encima: '' },
+    { n: 'búho',    piel: '#9b7653', hocico: '#e8d4b4', nariz: '#f0a030', orejas: '<path d="M26,34 L22,12 L40,26Z M74,34 L78,12 L60,26Z" fill="#9b7653" ' + T + '/>',
+      mancha: '<circle cx="39" cy="51" r="9" fill="#e8d4b4"/><circle cx="61" cy="51" r="9" fill="#e8d4b4"/>', encima: '' },
+    { n: 'pulpo',   piel: '#e0607e', hocico: '#f7b2c2', nariz: '#a83250', orejas: '<path d="M30,70 q-14,10 -8,22 M38,72 q-6,12 0,20 M62,72 q6,12 0,20 M70,70 q14,10 8,22" fill="none" stroke="#e0607e" stroke-width="6" stroke-linecap="round"/>',
+      encima: '<circle cx="36" cy="32" r="3" fill="#a83250"/><circle cx="60" cy="28" r="4" fill="#a83250"/><circle cx="68" cy="38" r="2.5" fill="#a83250"/>' },
     { n: 'conejo',  piel: '#efe6dc', hocico: '#fff', nariz: '#e07a8a', orejas: '<ellipse cx="38" cy="14" rx="6" ry="16" fill="#efe6dc" ' + T + '/><ellipse cx="62" cy="14" rx="6" ry="16" fill="#efe6dc" ' + T + '/><ellipse cx="38" cy="15" rx="2.5" ry="10" fill="#f4b6c2"/><ellipse cx="62" cy="15" rx="2.5" ry="10" fill="#f4b6c2"/>', encima: '' }
   ];
   function animal(h) {
     var a = ANIMALES[h % ANIMALES.length], ropa = ROPA[(h >> 3) % 8];
-    var cara = '<ellipse cx="50" cy="62" rx="15" ry="10" fill="' + a.hocico + '" stroke="#111" stroke-width="1.5"/>';
+    var cara = (a.mancha || '') + '<ellipse cx="50" cy="62" rx="15" ry="10" fill="' + a.hocico + '" stroke="#111" stroke-width="1.5"/>';
     var nariz = '<ellipse cx="50" cy="56.5" rx="3.6" ry="2.6" fill="' + a.nariz + '" stroke="#111" stroke-width="1"/>';
     var gorro = (h >> 6) % 2 ? '<path d="M28,32 h44" stroke="' + MANCHA[(h >> 8) % 4] + '" stroke-width="6" stroke-linecap="round"/>' : '';
     return figura(a.piel, ropa, nariz + a.encima + gorro, { detras: a.orejas, cara: cara, cicatriz: a.n === 'tiburón' });
   }
 
+  // Para que no haya dos piratas iguales en la tripulación: si dos usuarios coinciden en el tipo
+  // de muñeco y su rasgo principal, al segundo se le cambia la semilla hasta que sea distinto.
+  var SEMILLA = {};
+  function firma(h) {
+    var tipo = h % 3, r = Math.floor(h / 3);
+    var forma = tipo === 2 ? r % ANIMALES.length : (r >> 17) % (tipo === 0 ? PEINADO_CHICO.length : PEINADO_CHICA.length);
+    return tipo + '-' + forma + (tipo === 2 ? '' : '-' + r % 8);   // animal: especie; persona: peinado + color de pelo
+  }
+  window.repartirAvatares = function (usuarios) {
+    var usadas = {};
+    usuarios.slice().sort().forEach(function (u) {
+      u = String(u || '').toLowerCase();
+      var h = hash(u), n = 0;
+      while (usadas[firma(h)] && n < 500) { n++; h = hash(u + '#' + n); }
+      usadas[firma(h)] = 1;
+      SEMILLA[u] = h;
+    });
+    try { localStorage.setItem('granruta_avatares', JSON.stringify(SEMILLA)); } catch (e) {}
+  };
+  try { SEMILLA = JSON.parse(localStorage.getItem('granruta_avatares') || '{}') || {}; } catch (e) {}
+
   window.avatarPirata = function (usuario) {
-    var h = hash(String(usuario || '').toLowerCase());
+    var u = String(usuario || '').toLowerCase();
+    var h = SEMILLA[u] !== undefined ? SEMILLA[u] : hash(u);
     var tipo = h % 3, resto = Math.floor(h / 3);
     var cuerpo = tipo === 0 ? chico(resto) : tipo === 1 ? chica(resto) : animal(resto);
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
@@ -157,13 +242,18 @@
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   };
 
-  // idx: posición del reto en la isla (0..9). Pares → fruta; impares → tripulante.
+  // Cada reto tiene su dibujo, elegido al azar (pero siempre el mismo para ese reto):
+  // frutas inventadas, tripulantes, piratas o piratas medio animales.
   window.iconoReto = function (arco, idx) {
-    var cuerpo = idx % 2 === 0
-      ? fruta(arco, idx / 2)
-      : TRIPULANTES[((idx - 1) / 2) % 5](PIEL[(arco + idx) % PIEL.length]);
+    var h = hash('reto-' + arco + '-' + idx + '-mar'), r = Math.floor(h / 4), cuerpo;
+    switch (h % 4) {
+      case 0: cuerpo = frutaNueva(r); break;
+      case 1: cuerpo = r % 3 ? TRIPULANTES[r % 5](PIEL[(r >> 4) % PIEL.length]) : fruta(arco, r % 5); break;
+      case 2: cuerpo = r % 2 ? chico(r >> 1) : chica(r >> 1); break;
+      default: cuerpo = animal(r);
+    }
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
-      '<rect width="100" height="100" fill="' + FONDO[arco - 1] + '"/>' +
+      '<rect width="100" height="100" fill="' + FONDO[(h >>> 22) % FONDO.length] + '"/>' +
       '<circle cx="50" cy="50" r="46" fill="rgba(255,255,255,.35)"/>' + cuerpo + '</svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   };

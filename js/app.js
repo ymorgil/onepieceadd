@@ -126,6 +126,14 @@
     $('#btn-admin').classList.toggle('oculto', estado.rol !== 'admin');
     render();
     if (estado.terminado) setTimeout(mostrarTesoro, 400);
+    // Reparte muñecos distintos entre toda la tripulación (en segundo plano)
+    api('ranking').then(function (res) { repartirDe(res); renderArco(); }).catch(function () {});
+  }
+  function repartirDe(res) {
+    if (!window.repartirAvatares) return;
+    var lista = {};
+    (res.ranking || []).concat(res.historial || []).forEach(function (u) { lista[u.usuario] = 1; });
+    window.repartirAvatares(Object.keys(lista));
   }
 
   $('#btn-salir').addEventListener('click', function () {
@@ -670,16 +678,17 @@
   function abrirRanking() {
     abrirModal('<h2>🏆 Ranking de piratas</h2><p>Cargando…</p>');
     api('ranking').then(function (res) {
+      repartirDe(res);
       var medalla = function (i) { return ['🥇', '🥈', '🥉'][i] || (i + 1); };
       var tabla1 = '<table><thead><tr><th>#</th><th>Pirata</th><th>Título</th><th class="m-oculta">Recompensa</th><th>Puntos</th><th class="m-oculta">Retos</th><th class="m-oculta">Intento</th></tr></thead><tbody>';
       res.ranking.forEach(function (u, i) {
-        tabla1 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td class="pirata-celda"><img class="avatar-mini" alt="" src="' + avatarPirata(u.usuario) + '">' + esc(u.nombre) + ' <small class="m-oculta">(' + esc(u.usuario) + ')</small></td><td>' + esc(tituloPirata(u.puntos)) + '</td><td class="m-oculta">฿ ' + recompensa(u.puntos) + '</td><td>' + u.puntos + '</td><td class="m-oculta">' + u.completados + '/100</td><td class="m-oculta">' + u.intento + '</td></tr>';
+        tabla1 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td class="pirata-celda"><img class="avatar-mini" alt="" src="' + avatarPirata(u.usuario) + '">' + esc(u.usuario) + '</td><td>' + esc(tituloPirata(u.puntos)) + '</td><td class="m-oculta">฿ ' + recompensa(u.puntos) + '</td><td>' + u.puntos + '</td><td class="m-oculta">' + u.completados + '/100</td><td class="m-oculta">' + u.intento + '</td></tr>';
       });
       if (!res.ranking.length) tabla1 += '<tr><td colspan="7">Todavía no hay tripulantes.</td></tr>';
       tabla1 += '</tbody></table>';
       var tabla2 = '<table><thead><tr><th>#</th><th>Pirata</th><th>Título</th><th>Puntos</th><th class="m-oculta">Intento</th><th class="m-oculta">Terminado</th></tr></thead><tbody>';
       res.historial.forEach(function (u, i) {
-        tabla2 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td class="pirata-celda"><img class="avatar-mini" alt="" src="' + avatarPirata(u.usuario) + '">' + esc(u.nombre) + '</td><td>' + esc(tituloPirata(u.puntos)) + '</td><td>' + u.puntos + '</td><td class="m-oculta">' + u.intento + '</td><td class="m-oculta">' + esc(String(u.terminado).slice(0, 10)) + '</td></tr>';
+        tabla2 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td class="pirata-celda"><img class="avatar-mini" alt="" src="' + avatarPirata(u.usuario) + '">' + esc(u.usuario) + '</td><td>' + esc(tituloPirata(u.puntos)) + '</td><td>' + u.puntos + '</td><td class="m-oculta">' + u.intento + '</td><td class="m-oculta">' + esc(String(u.terminado).slice(0, 10)) + '</td></tr>';
       });
       if (!res.historial.length) tabla2 += '<tr><td colspan="6">Nadie ha encontrado el tesoro… todavía.</td></tr>';
       tabla2 += '</tbody></table>';
