@@ -111,7 +111,8 @@ input:focus, textarea:focus { outline: 3px solid rgba(224,165,38,.5); border-col
 /* ---------- Contenido ---------- */
 .contenido { max-width: 1150px; margin: 1rem auto; padding: 0 .8rem; display: grid; gap: 1rem;
   grid-template-columns: minmax(260px, 340px) 1fr; align-items: start; }
-@media (max-width: 860px) { .contenido { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .contenido { grid-template-columns: minmax(0, 1fr); } }
+.contenido > * { min-width: 0; }   /* que un código largo no ensanche la columna */
 #panel-arco, #panel-reto { padding: 1.1rem 1.3rem; }
 .arco-etiqueta { font-size: .8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--tinta2); font-weight: 700; }
 #panel-arco h2 { margin: .1rem 0 .2rem; font-size: 1.9rem; line-height: 1.1; }
@@ -246,16 +247,17 @@ tr.yo td { background: #fff3c4; font-weight: 700; }
   .stat { font-size: .78rem; padding: .15rem .55rem; }
   .acciones { flex-wrap: wrap; width: 100%; }
   .acciones .btn { flex: 1 1 auto; padding: .4rem .45rem; font-size: .85rem; min-height: 38px; }
-  .mapa-cont { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 6px .5rem; scroll-behavior: smooth; }
-  #mapa { min-width: 760px; }
-  .desliza { display: block; font-size: .75rem; color: rgba(255,243,214,.75); margin: .2rem .5rem 0; }
+  .mapa-cont { padding: 6px .5rem 0; }
+  #mapa .rotulo-calma, #mapa .rotulo-gl, #mapa .rotulo-red, #mapa .titulo-mapa { display: none; }
+  #mapa .nombre-isla { display: none; }      /* el nombre ya sale en el panel de la isla */
+  #mapa .rotulo-mar { font-size: 20px; letter-spacing: 2px; }
   .creditos-fotos { text-align: left; }
   .contenido { padding: 0 .5rem; margin: .6rem auto; gap: .7rem; }
   #panel-arco, #panel-reto { padding: .9rem .85rem; }
   #panel-arco h2 { font-size: 1.6rem; }
   .reto-cab h3 { font-size: 1.35rem; }
   .enunciado { font-size: 1rem; }
-  pre.codigo { font-size: .78rem; padding: .7rem .75rem; line-height: 1.45; }
+  pre.codigo { font-size: .78rem; padding: .7rem .75rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
   .etapas { gap: .45rem; }
   .respuesta-texto input, .respuesta-texto .btn { flex: 1 1 100%; }
   input, textarea, select { font-size: 16px; }   /* evita el zoom automático del iPhone */
@@ -268,9 +270,23 @@ tr.yo td { background: #fff3c4; font-weight: 700; }
   #panel-arco, #panel-reto { scroll-margin-top: .5rem; }
   .btn, .opcion, .etapa, #mapa .isla { -webkit-tap-highlight-color: transparent; }
   .modal h2 { font-size: 1.5rem; padding-right: 1.6rem; }
-  .modal-caja table { display: block; overflow-x: auto; white-space: nowrap; font-size: .85rem; }
-  .td-acciones { display: table-cell; }
-  .td-acciones .btn { margin: 0 .2rem .2rem 0; }
+  .modal-caja table { font-size: .85rem; }
+  th, td { padding: .4rem .3rem; }
+  .m-oculta { display: none; }
+  .pirata-celda { white-space: normal; }
+  .avatar-mini { width: 28px; height: 28px; margin-right: .3rem; }
+  /* Panel del capitán: cada tripulante es una tarjeta */
+  .tabla-admin thead { display: none; }
+  .tabla-admin, .tabla-admin tbody { display: block; }
+  .tabla-admin tr { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: .15rem .6rem; align-items: center;
+    padding: .55rem .2rem; border-bottom: 1px solid #d8c193; }
+  .tabla-admin td { border: none; padding: 0; }
+  .tabla-admin .td-sel { grid-row: 1 / 3; }
+  .tabla-admin .td-usuario { grid-column: 2; }
+  .tabla-admin .td-nombre { grid-column: 2 / 6; grid-row: 2; font-size: .8rem; color: var(--tinta2); }
+  .tabla-admin td[data-et]::before { content: attr(data-et) " "; font-size: .65rem; color: var(--tinta2); display: block; }
+  .tabla-admin .td-acciones { grid-column: 1 / -1; display: flex; gap: .3rem; flex-wrap: wrap; margin-top: .3rem; }
+  .tabla-admin .td-acciones .btn { flex: 1 1 auto; }
   .se-busca { width: 112px; float: right; margin: 0 0 .5rem .7rem; padding: .35rem .4rem .45rem; }
   .se-busca .sb-titulo { font-size: 1.05rem; letter-spacing: 1px; }
   .se-busca .sb-sub { font-size: .45rem; letter-spacing: 1.5px; }
@@ -283,3 +299,10 @@ tr.yo td { background: #fff3c4; font-weight: 700; }
   .login-caja { padding: 1.4rem 1.1rem; }
   .login-caja h1 { font-size: 2.1rem; }
 }
+
+.borrar-varios { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; margin: .3rem 0 .6rem; }
+.borrar-varios label { display: flex; gap: .4rem; align-items: center; font-weight: 600; font-size: .9rem; }
+.td-sel { width: 1.6rem; }
+.td-sel input, .borrar-varios input { width: 18px; height: 18px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 700px) { html, body { overflow-x: hidden; } }

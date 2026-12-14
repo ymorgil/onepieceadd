@@ -671,15 +671,15 @@
     abrirModal('<h2>🏆 Ranking de piratas</h2><p>Cargando…</p>');
     api('ranking').then(function (res) {
       var medalla = function (i) { return ['🥇', '🥈', '🥉'][i] || (i + 1); };
-      var tabla1 = '<table><thead><tr><th>#</th><th>Pirata</th><th>Título</th><th>Recompensa</th><th>Puntos</th><th>Retos</th><th>Intento</th></tr></thead><tbody>';
+      var tabla1 = '<table><thead><tr><th>#</th><th>Pirata</th><th>Título</th><th class="m-oculta">Recompensa</th><th>Puntos</th><th class="m-oculta">Retos</th><th class="m-oculta">Intento</th></tr></thead><tbody>';
       res.ranking.forEach(function (u, i) {
-        tabla1 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td class="pirata-celda"><img class="avatar-mini" alt="" src="' + avatarPirata(u.usuario) + '">' + esc(u.nombre) + ' <small>(' + esc(u.usuario) + ')</small></td><td>' + esc(tituloPirata(u.puntos)) + '</td><td>฿ ' + recompensa(u.puntos) + '</td><td>' + u.puntos + '</td><td>' + u.completados + '/100</td><td>' + u.intento + '</td></tr>';
+        tabla1 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td class="pirata-celda"><img class="avatar-mini" alt="" src="' + avatarPirata(u.usuario) + '">' + esc(u.nombre) + ' <small class="m-oculta">(' + esc(u.usuario) + ')</small></td><td>' + esc(tituloPirata(u.puntos)) + '</td><td class="m-oculta">฿ ' + recompensa(u.puntos) + '</td><td>' + u.puntos + '</td><td class="m-oculta">' + u.completados + '/100</td><td class="m-oculta">' + u.intento + '</td></tr>';
       });
       if (!res.ranking.length) tabla1 += '<tr><td colspan="7">Todavía no hay tripulantes.</td></tr>';
       tabla1 += '</tbody></table>';
-      var tabla2 = '<table><thead><tr><th>#</th><th>Pirata</th><th>Título</th><th>Puntos</th><th>Intento</th><th>Terminado</th></tr></thead><tbody>';
+      var tabla2 = '<table><thead><tr><th>#</th><th>Pirata</th><th>Título</th><th>Puntos</th><th class="m-oculta">Intento</th><th class="m-oculta">Terminado</th></tr></thead><tbody>';
       res.historial.forEach(function (u, i) {
-        tabla2 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td class="pirata-celda"><img class="avatar-mini" alt="" src="' + avatarPirata(u.usuario) + '">' + esc(u.nombre) + '</td><td>' + esc(tituloPirata(u.puntos)) + '</td><td>' + u.puntos + '</td><td>' + u.intento + '</td><td>' + esc(String(u.terminado).slice(0, 10)) + '</td></tr>';
+        tabla2 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td class="pirata-celda"><img class="avatar-mini" alt="" src="' + avatarPirata(u.usuario) + '">' + esc(u.nombre) + '</td><td>' + esc(tituloPirata(u.puntos)) + '</td><td>' + u.puntos + '</td><td class="m-oculta">' + u.intento + '</td><td class="m-oculta">' + esc(String(u.terminado).slice(0, 10)) + '</td></tr>';
       });
       if (!res.historial.length) tabla2 += '<tr><td colspan="6">Nadie ha encontrado el tesoro… todavía.</td></tr>';
       tabla2 += '</tbody></table>';
@@ -735,17 +735,22 @@
       h += '<div><button class="btn btn-oro" type="submit">➕ Crear usuarios</button></div>';
       h += '<div id="alta-res"></div></form>';
       h += '<h3>Tripulación (' + res.usuarios.length + ')</h3>';
-      h += '<div style="overflow-x:auto"><table><thead><tr><th>Usuario</th><th>Nombre</th><th>Puntos</th><th>Retos</th><th>Intento</th><th>Acciones</th></tr></thead><tbody>';
+      h += '<div class="borrar-varios"><label><input type="checkbox" id="sel-todos"> Seleccionar todos los alumnos</label>';
+      h += '<button class="btn btn-peq btn-rojo" id="btn-borrar-sel" disabled>🗑️ Eliminar seleccionados</button></div>';
+      h += '<table class="tabla-admin"><thead><tr><th></th><th>Usuario</th><th>Nombre</th><th>Puntos</th><th>Retos</th><th>Intento</th><th>Acciones</th></tr></thead><tbody>';
       res.usuarios.forEach(function (u) {
-        h += '<tr><td>' + esc(u.usuario) + (u.rol === 'admin' ? ' ⭐' : '') + '</td><td>' + esc(u.nombre) + '</td><td>' + u.puntos + '</td><td>' + u.completados + '/100</td><td>' + u.intento + '</td><td class="td-acciones">';
+        var alumno = u.rol !== 'admin';
+        h += '<tr><td class="td-sel">' + (alumno ? '<input type="checkbox" class="sel-u" value="' + esc(u.usuario) + '" aria-label="Seleccionar ' + esc(u.usuario) + '">' : '') + '</td>';
+        h += '<td class="td-usuario"><b>' + esc(u.usuario) + '</b>' + (alumno ? '' : ' ⭐') + '</td><td class="td-nombre">' + esc(u.nombre) + '</td>';
+        h += '<td data-et="Puntos">' + u.puntos + '</td><td data-et="Retos">' + u.completados + '/100</td><td data-et="Intento">' + u.intento + '</td><td class="td-acciones">';
         h += '<button class="btn btn-peq" data-acc="clave" data-u="' + esc(u.usuario) + '">🔑 Clave</button>';
-        if (u.rol !== 'admin') {
+        if (alumno) {
           h += '<button class="btn btn-peq" data-acc="intento" data-u="' + esc(u.usuario) + '">🔄 Nuevo intento</button>';
-          h += '<button class="btn btn-peq btn-rojo" data-acc="borrar" data-u="' + esc(u.usuario) + '">🗑️</button>';
+          h += '<button class="btn btn-peq btn-rojo" data-acc="borrar" data-u="' + esc(u.usuario) + '">🗑️ Eliminar</button>';
         }
         h += '</td></tr>';
       });
-      h += '</tbody></table></div>';
+      h += '</tbody></table>';
       $('#modal-cuerpo').innerHTML = h;
 
       $('#form-alta').addEventListener('submit', function (e) {
@@ -766,6 +771,32 @@
         }).catch(function (err) { aviso(err.message, true); });
       });
 
+      // Eliminar varias cuentas a la vez
+      var casillas = $('#modal-cuerpo').querySelectorAll('.sel-u');
+      var btnSel = $('#btn-borrar-sel');
+      function marcados() { return Array.prototype.filter.call(casillas, function (c) { return c.checked; }).map(function (c) { return c.value; }); }
+      function contar() { var n = marcados().length; btnSel.disabled = !n; btnSel.textContent = '🗑️ Eliminar seleccionados' + (n ? ' (' + n + ')' : ''); }
+      casillas.forEach(function (c) { c.addEventListener('change', contar); });
+      $('#sel-todos').addEventListener('change', function () { var v = this.checked; casillas.forEach(function (c) { c.checked = v; }); contar(); });
+      btnSel.addEventListener('click', function () {
+        var lista = marcados();
+        if (!lista.length) return;
+        if (!confirm('¿Eliminar definitivamente ' + lista.length + ' cuenta(s)?\n\n' + lista.join(', ') + '\n\nSe borran su progreso y sus puntos. No se puede deshacer.')) return;
+        btnSel.disabled = true;
+        var hechos = 0, fallos = [];
+        (function siguiente(i) {
+          if (i >= lista.length) {
+            aviso(hechos + ' cuenta(s) eliminada(s)' + (fallos.length ? '. Fallaron: ' + fallos.join(', ') : ''), !!fallos.length);
+            abrirAdmin();
+            return;
+          }
+          btnSel.textContent = 'Eliminando ' + (i + 1) + ' de ' + lista.length + '…';
+          api('adminBorrar', { usuario: lista[i] })
+            .then(function () { hechos++; }, function () { fallos.push(lista[i]); })
+            .then(function () { siguiente(i + 1); });
+        })(0);
+      });
+
       $('#modal-cuerpo').querySelectorAll('[data-acc]').forEach(function (b) {
         b.addEventListener('click', function () {
           var u = b.getAttribute('data-u'), acc = b.getAttribute('data-acc');
@@ -777,7 +808,7 @@
             if (!confirm('¿Habilitar un nuevo intento para ' + u + '? Su progreso actual se borrará (las partidas terminadas quedan en el historial).')) return;
             api('adminIntento', { usuario: u }).then(function (r) { aviso(u + ' empieza el intento ' + r.intento); abrirAdmin(); }).catch(function (err) { aviso(err.message, true); });
           } else if (acc === 'borrar') {
-            if (!confirm('¿Borrar definitivamente al usuario ' + u + '?')) return;
+            if (!confirm('¿Eliminar definitivamente la cuenta de ' + u + '? Se borran su progreso y sus puntos. No se puede deshacer.')) return;
             api('adminBorrar', { usuario: u }).then(function () { aviso(u + ' borrado'); abrirAdmin(); }).catch(function (err) { aviso(err.message, true); });
           }
         });
