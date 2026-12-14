@@ -82,18 +82,29 @@ input:focus, textarea:focus { outline: 3px solid rgba(224,165,38,.5); border-col
 
 /* ---------- Mapa ---------- */
 .mapa-cont { max-width: 1150px; margin: .8rem auto 0; padding: 0 .8rem; }
-#mapa { width: 100%; height: auto; display: block; border-radius: var(--radio);
-  background: linear-gradient(180deg, #1f6a98, #154e75); box-shadow: inset 0 0 40px rgba(0,0,0,.35), var(--sombra); }
+#mapa { width: 100%; height: auto; display: block; border-radius: var(--radio); background: #154e75;
+  box-shadow: 0 0 0 3px #3b2a1a, 0 0 0 6px #c9a86a, var(--sombra); }
+#mapa .titulo-mapa { font-family: "Pirata One", Georgia, serif; font-size: 24px; fill: #fff3d6;
+  paint-order: stroke; stroke: rgba(0,0,0,.55); stroke-width: 3px; }
 #mapa .isla { cursor: pointer; }
-#mapa .isla.bloqueada { cursor: not-allowed; opacity: .45; }
-#mapa .isla:not(.bloqueada):hover .isla-arena { stroke: #fff; stroke-width: 3; }
-#mapa .isla.seleccionada .isla-arena { stroke: var(--oro); stroke-width: 4; }
+#mapa .isla-aro { fill: #fff3d6; stroke: #3b2a1a; stroke-width: 2; }
+#mapa .isla.hecha .isla-aro { fill: var(--oro); }
+#mapa .isla.en-curso .isla-aro { fill: #fff3d6; stroke: var(--oro); stroke-width: 3; animation: brillo 1.8s ease-in-out infinite; }
+@keyframes brillo { 50% { stroke-width: 6; } }
+#mapa .isla.bloqueada { cursor: not-allowed; }
+#mapa .isla.bloqueada .isla-foto { filter: grayscale(1) brightness(.55); }
+#mapa .isla.bloqueada .isla-aro { fill: #8a8f94; }
+#mapa .isla.cofre.bloqueada { opacity: .6; }
+#mapa .isla:not(.bloqueada):hover .isla-aro { stroke: #fff; stroke-width: 4; }
+#mapa .isla.seleccionada .isla-aro { stroke: #fff; stroke-width: 4; }
+#mapa .isla-num-fondo { fill: #3b2a1a; stroke: #fff3d6; stroke-width: 1.5; }
 #mapa .nombre-isla { font-family: "Pirata One", Georgia, serif; font-size: 15px; fill: #fff; text-anchor: middle;
-  paint-order: stroke; stroke: rgba(0,0,0,.6); stroke-width: 3px; }
-#mapa .num-isla { font-weight: 700; font-size: 15px; text-anchor: middle; fill: var(--tinta); }
+  paint-order: stroke; stroke: rgba(0,0,0,.75); stroke-width: 3.5px; }
+#mapa .num-isla { font-weight: 700; font-size: 13px; text-anchor: middle; fill: #fff3d6; }
 #mapa .barco { animation: balanceo 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes balanceo { 0%,100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-3px); } }
-#mapa .ola { fill: none; stroke: rgba(255,255,255,.18); stroke-width: 2; }
+.creditos-fotos { font-size: .7rem; color: var(--tinta2); text-align: right; margin: .35rem .2rem 0; }
+.creditos-fotos a { color: inherit; }
 
 /* ---------- Contenido ---------- */
 .contenido { max-width: 1150px; margin: 1rem auto; padding: 0 .8rem; display: grid; gap: 1rem;
@@ -106,21 +117,28 @@ input:focus, textarea:focus { outline: 3px solid rgba(224,165,38,.5); border-col
 .arco-desc { font-size: .95rem; }
 .etapas { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: 1rem 0; }
 .etapa {
-  aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--tinta2); background: #fffaf0;
+  aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--tinta2); background: #fffaf0 center / cover no-repeat;
   display: grid; place-items: center; font-weight: 700; cursor: pointer; font-size: 1rem; position: relative;
   padding: 0; color: var(--tinta);
 }
-.etapa small { position: absolute; bottom: -2px; font-size: .62rem; font-weight: 700; }
+.etapa small { position: absolute; bottom: -7px; font-size: .62rem; font-weight: 700; background: #fffaf0;
+  border-radius: 8px; padding: 0 .3rem; border: 1px solid rgba(0,0,0,.25); line-height: 1.3; }
 .etapa.bloq { opacity: .4; cursor: not-allowed; }
-.etapa.actual { background: #fff3c4; border-color: var(--oro2); box-shadow: 0 0 0 4px rgba(224,165,38,.35); animation: latido 1.6s infinite; }
-.etapa.p30 { background: linear-gradient(180deg, #ffe08a, var(--oro)); border-color: var(--oro2); }
-.etapa.p20 { background: linear-gradient(180deg, #e9eef2, var(--plata)); border-color: #7c8894; }
-.etapa.p10 { background: linear-gradient(180deg, #efc29a, var(--bronce)); border-color: #8d5226; }
-.etapa.p0 { background: #f0c9c4; border-color: var(--rojo); }
+.etapa.actual { background-color: #fff3c4; border-color: var(--oro2); box-shadow: 0 0 0 4px rgba(224,165,38,.35); animation: latido 1.6s infinite; }
+.etapa.hecha { border-width: 4px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5), 0 2px 5px rgba(0,0,0,.3); }
+.etapa.hecha .n { color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; font-size: .95rem; }
+.etapa.p30 { border-color: var(--oro); }
+.etapa.p30 small { background: #ffe08a; }
+.etapa.p20 { border-color: var(--plata); }
+.etapa.p20 small { background: #e9eef2; }
+.etapa.p10 { border-color: var(--bronce); }
+.etapa.p10 small { background: #efc29a; }
+.etapa.p0 { border-color: var(--rojo); filter: grayscale(.85); }
+.etapa.p0 small { background: #f0c9c4; }
 .etapa.vista { outline: 3px solid var(--mar3); outline-offset: 2px; }
 @keyframes latido { 50% { box-shadow: 0 0 0 8px rgba(224,165,38,.12); } }
 .leyenda { font-size: .78rem; color: var(--tinta2); display: flex; flex-wrap: wrap; gap: .3rem .8rem; }
-.leyenda i { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; vertical-align: -1px; margin-right: .2rem; border: 1px solid rgba(0,0,0,.3); }
+.leyenda i { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; vertical-align: -2px; margin-right: .2rem; border: 3px solid; background: #fffaf0; }
 .puntos-arco { margin: .6rem 0; font-weight: 700; }
 
 /* ---------- Reto ---------- */

@@ -146,8 +146,27 @@
   }
 
   // ---------- Mapa ----------
-  var POS = [[70, 165], [160, 82], [255, 172], [350, 85], [445, 175], [540, 85], [635, 172], [730, 82], [825, 168], [905, 85]];
-  var COFRE = [965, 185];
+  // Fotos libres de Unsplash (licencia Unsplash), una por isla, relacionadas con su tema.
+  var UNS = 'https://images.unsplash.com/photo-';
+  function foto(id, w, h) { return UNS + id + '?auto=format&fit=crop&w=' + w + '&h=' + h + '&q=70'; }
+  var FONDO_MAPA = '1476897017502-219c9169bd6f';
+  var FOTOS = [
+    '1599600197870-4bfaf17d5f42', // 1 Amanecer: amanecer en el mar
+    '1697224687433-de3d2a618872', // 2 Pergaminos: papel antiguo
+    '1762920738995-f393efe82205', // 3 Bifurcaciones: poste de caminos
+    '1522151501326-e0dc6eb350e1', // 4 Remolino: ola en espiral
+    '1580668304124-945a763a7442', // 5 Reclutas: velero escuela
+    '1614797091730-e2a6121aaa60', // 6 Candados: candado de latón
+    '1565214975484-3cfa9e56f914', // 7 Corrientes: oleaje
+    '1470645792662-dd18394f8c97', // 8 Timonel: timón de barco
+    '1572583949319-3d1ea748e486', // 9 Espíritus: faro de noche
+    '1602503875398-23215561eabc'  // 10 Tesoro: monedas de oro
+  ];
+  function fotoArco(a, w) { return foto(FOTOS[a - 1], w || 240, w || 240); }
+
+  var POS = [[70, 178], [160, 92], [255, 182], [350, 95], [445, 185], [540, 95], [635, 182], [730, 92], [825, 178], [905, 95]];
+  var COFRE = [968, 200];
+  var R_ISLA = 30;
 
   function caminoSuave(pts) {
     if (pts.length < 2) return '';
@@ -161,51 +180,77 @@
     return d;
   }
 
+  function rosaVientos(x, y, r) {
+    var h = '<g class="rosa" transform="translate(' + x + ',' + y + ')">';
+    h += '<circle r="' + r + '" fill="none" stroke="rgba(255,240,200,.55)" stroke-width="1.2"/>';
+    h += '<circle r="' + (r * .78) + '" fill="none" stroke="rgba(255,240,200,.35)" stroke-width="1" stroke-dasharray="2 3"/>';
+    for (var k = 0; k < 8; k++) {
+      var largo = k % 2 ? r * .55 : r * .95, ancho = k % 2 ? 3 : 5;
+      h += '<path transform="rotate(' + (k * 45) + ')" d="M0,' + (-largo) + ' L' + ancho + ',0 L0,' + (ancho * .6) + ' L' + (-ancho) + ',0z" fill="' + (k % 2 ? 'rgba(255,240,200,.45)' : 'rgba(255,240,200,.8)') + '"/>';
+    }
+    h += '<text y="' + (-r - 4) + '" text-anchor="middle" font-size="11" fill="rgba(255,240,200,.9)" font-family="Pirata One, serif">N</text>';
+    return h + '</g>';
+  }
+
   function renderMapa() {
     var actual = arcoActual();
     var todos = POS.concat([COFRE]);
     var recorridos = S.estado.terminado ? todos : POS.slice(0, actual);
-    var h = '';
-    // olas decorativas
-    [[30, 40], [210, 230], [420, 30], [600, 240], [780, 35], [470, 125], [120, 240], [880, 235]].forEach(function (o) {
-      h += '<path class="ola" d="M' + o[0] + ',' + o[1] + ' q8,-7 16,0 t16,0 t16,0"/>';
-    });
-    h += '<text x="18" y="28" fill="rgba(255,255,255,.75)" font-family="Pirata One, serif" font-size="20">La Gran Ruta</text>';
-    h += '<path d="' + caminoSuave(todos) + '" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="8 8"/>';
-    if (recorridos.length > 1) h += '<path d="' + caminoSuave(recorridos) + '" fill="none" stroke="#e0a526" stroke-width="4"/>';
+    var h = '<defs>';
+    h += '<radialGradient id="vineta" cx="50%" cy="50%" r="75%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#021018" stop-opacity=".75"/></radialGradient>';
+    h += '<radialGradient id="bajio" cx="50%" cy="50%" r="50%"><stop offset="55%" stop-color="#7fe0d6" stop-opacity=".75"/><stop offset="100%" stop-color="#7fe0d6" stop-opacity="0"/></radialGradient>';
+    h += '<clipPath id="clip-isla"><circle r="' + R_ISLA + '"/></clipPath>';
+    h += '<filter id="sombra-isla" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".55"/></filter>';
+    h += '</defs>';
+    // Mar realista (foto) + viñeta + retícula de carta náutica
+    h += '<image href="' + foto(FONDO_MAPA, 2000, 560) + '" x="0" y="0" width="1000" height="280" preserveAspectRatio="xMidYMid slice"/>';
+    h += '<rect width="1000" height="280" fill="#0b3550" opacity=".28"/>';
+    h += '<rect width="1000" height="280" fill="url(#vineta)"/>';
+    for (var gx = 100; gx < 1000; gx += 100) h += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="280" stroke="rgba(255,240,200,.08)"/>';
+    for (var gy = 70; gy < 280; gy += 70) h += '<line x1="0" y1="' + gy + '" x2="1000" y2="' + gy + '" stroke="rgba(255,240,200,.08)"/>';
+    // Rumbos desde la rosa de los vientos
+    for (var k = 0; k < 16; k++) {
+      var ang = k * Math.PI / 8;
+      h += '<line x1="560" y1="250" x2="' + (560 + Math.cos(ang) * 900).toFixed(0) + '" y2="' + (250 + Math.sin(ang) * 900).toFixed(0) + '" stroke="rgba(255,240,200,.07)"/>';
+    }
+    h += rosaVientos(560, 250, 20);
+    h += '<text x="18" y="30" class="titulo-mapa">La Gran Ruta</text>';
+    h += '<path d="' + caminoSuave(todos) + '" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2.5" stroke-dasharray="7 7"/>';
+    if (recorridos.length > 1) h += '<path d="' + caminoSuave(recorridos) + '" fill="none" stroke="#f0b93a" stroke-width="4" stroke-linecap="round"/>';
 
     window.ARCOS.forEach(function (a, i) {
       var x = POS[i][0], y = POS[i][1];
       var bloq = a.id > actual;
       var hecho = arcoTerminado(a.id);
-      var cls = 'isla' + (bloq ? ' bloqueada' : '') + (a.id === S.arcoVisto ? ' seleccionada' : '');
+      var cls = 'isla' + (bloq ? ' bloqueada' : '') + (hecho ? ' hecha' : '') + (a.id === S.arcoVisto ? ' seleccionada' : '') + (a.id === actual && !S.estado.terminado ? ' en-curso' : '');
       h += '<g class="' + cls + '" data-arco="' + a.id + '" transform="translate(' + x + ',' + y + ')" tabindex="0" role="button" aria-label="' + esc(a.isla) + '">';
       h += '<title>' + esc(a.isla + ' — ' + a.tema) + '</title>';
-      h += '<ellipse cx="0" cy="6" rx="38" ry="20" fill="rgba(255,255,255,.18)"/>';
-      h += '<ellipse class="isla-arena" cx="0" cy="2" rx="33" ry="19" fill="#e8cf8f" stroke="#b8975a" stroke-width="2"/>';
-      h += '<path d="M-24,0 q6,-20 22,-14 q12,-12 24,2 q2,10 -8,12 q-20,6 -38,0z" fill="' + (bloq ? '#6c7a6a' : '#3f8f4f') + '"/>';
-      h += '<circle cx="0" cy="2" r="11" fill="#fffaf0" stroke="#3b2a1a" stroke-width="1.5"/>';
-      h += '<text class="num-isla" x="0" y="7">' + a.id + '</text>';
-      h += '<text class="nombre-isla" x="0" y="42">' + esc(nombreCorto(a.isla)) + '</text>';
-      if (hecho) h += '<text x="16" y="-12" font-size="20">🚩</text>';
-      if (bloq) h += '<text x="16" y="-10" font-size="15">🔒</text>';
+      h += '<circle r="' + (R_ISLA + 14) + '" fill="url(#bajio)"/>';
+      h += '<g filter="url(#sombra-isla)"><circle class="isla-aro" r="' + (R_ISLA + 3) + '"/>';
+      h += '<image class="isla-foto" href="' + fotoArco(a.id, 160) + '" x="' + (-R_ISLA) + '" y="' + (-R_ISLA) + '" width="' + (2 * R_ISLA) + '" height="' + (2 * R_ISLA) + '" clip-path="url(#clip-isla)" preserveAspectRatio="xMidYMid slice"/></g>';
+      h += '<circle cx="' + (-R_ISLA + 4) + '" cy="' + (-R_ISLA + 4) + '" r="10" class="isla-num-fondo"/>';
+      h += '<text class="num-isla" x="' + (-R_ISLA + 4) + '" y="' + (-R_ISLA + 9) + '">' + a.id + '</text>';
+      h += '<text class="nombre-isla" x="0" y="' + (R_ISLA + 18) + '">' + esc(nombreCorto(a.isla)) + '</text>';
+      if (hecho) h += '<text x="' + (R_ISLA - 12) + '" y="' + (-R_ISLA + 6) + '" font-size="18">🚩</text>';
+      if (bloq) h += '<text x="0" y="7" font-size="20" text-anchor="middle">🔒</text>';
       h += '</g>';
     });
 
     // Cofre final
     var abierto = S.estado.terminado;
-    h += '<g class="isla' + (abierto ? '' : ' bloqueada') + '" data-cofre="1" transform="translate(' + COFRE[0] + ',' + COFRE[1] + ')" tabindex="0" role="button" aria-label="Cofre del gran tesoro">';
+    h += '<g class="isla cofre' + (abierto ? ' hecha' : ' bloqueada') + '" data-cofre="1" transform="translate(' + COFRE[0] + ',' + COFRE[1] + ')" tabindex="0" role="button" aria-label="Cofre del gran tesoro">';
     h += '<title>El gran tesoro de Bin Royer</title>';
-    h += '<ellipse cx="0" cy="14" rx="28" ry="10" fill="#e8cf8f" stroke="#b8975a"/>';
-    h += '<rect x="-16" y="-4" width="32" height="18" rx="3" fill="#7a4a1e" stroke="#3b2a1a" stroke-width="1.5"/>';
-    h += '<path d="M-16,-4 q16,-16 32,0z" fill="#9a5f28" stroke="#3b2a1a" stroke-width="1.5"/>';
+    h += '<circle r="26" fill="url(#bajio)"/>';
+    h += '<ellipse cx="0" cy="14" rx="24" ry="8" fill="#e8cf8f" stroke="#b8975a"/>';
+    h += '<rect x="-15" y="-4" width="30" height="17" rx="3" fill="#7a4a1e" stroke="#3b2a1a" stroke-width="1.5"/>';
+    h += '<path d="M-15,-4 q15,-15 30,0z" fill="#9a5f28" stroke="#3b2a1a" stroke-width="1.5"/>';
     h += '<rect x="-3" y="-3" width="6" height="8" fill="#e0a526"/>';
-    h += '<text class="nombre-isla" x="0" y="42">Cofre</text>';
+    h += '<text class="nombre-isla" x="0" y="36">Cofre</text>';
     h += '</g>';
 
     // Barco
     var pb = S.estado.terminado ? COFRE : POS[actual - 1];
-    h += '<text class="barco" x="' + (pb[0] - 34) + '" y="' + (pb[1] - 18) + '" font-size="30">⛵</text>';
+    h += '<text class="barco" x="' + (pb[0] - 66) + '" y="' + (pb[1] + 12) + '" font-size="30">⛵</text>';
 
     var svg = $('#mapa');
     svg.innerHTML = h;
@@ -241,14 +286,15 @@
       var p = prog(id);
       var cls = 'etapa';
       var mini = '';
-      if (p && p.fin) { cls += ' p' + p.p; mini = p.p + ' pts'; }
+      var estilo = '';
+      if (p && p.fin) { cls += ' hecha p' + p.p; mini = p.p + ' pts'; estilo = ' style="background-image:url(\'' + fotoArco(a.id, 160) + '\')"'; }
       else if (id === sig) cls += ' actual';
       else cls += ' bloq';
       if (id === S.retoVisto) cls += ' vista';
-      h += '<button class="' + cls + '" data-reto="' + id + '" title="Reto ' + id + '">' + (i + 1) + (mini ? '<small>' + mini + '</small>' : '') + '</button>';
+      h += '<button class="' + cls + '"' + estilo + ' data-reto="' + id + '" title="Reto ' + id + (mini ? ' · ' + mini : '') + '"><span class="n">' + (i + 1) + '</span>' + (mini ? '<small>' + mini + '</small>' : '') + '</button>';
     });
     h += '</div>';
-    h += '<div class="leyenda"><span><i style="background:#e0a526"></i>30</span><span><i style="background:#a9b4bf"></i>20</span><span><i style="background:#c0793d"></i>10</span><span><i style="background:#f0c9c4"></i>0</span></div>';
+    h += '<div class="leyenda">Aro del reto superado: <span><i style="border-color:#e0a526"></i>30</span><span><i style="border-color:#a9b4bf"></i>20</span><span><i style="border-color:#c0793d"></i>10</span><span><i style="border-color:#c0392b"></i>0</span></div>';
     h += '<p class="puntos-arco">Botín de la isla: ' + puntosArco(a.id) + ' / 300 pts</p>';
     if (arcoTerminado(a.id)) h += '<button class="btn btn-oro" id="btn-guion">📜 Ver el gran script de la isla</button>';
     var panel = $('#panel-arco');
