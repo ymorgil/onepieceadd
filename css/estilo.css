@@ -103,7 +103,7 @@ input:focus, textarea:focus { outline: 3px solid rgba(224,165,38,.5); border-col
 #mapa .num-isla { font-weight: 700; font-size: 13px; text-anchor: middle; fill: #fff3d6; }
 #mapa .barco { animation: balanceo 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes balanceo { 0%,100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-3px); } }
-.creditos-fotos { font-size: .7rem; color: var(--tinta2); text-align: right; margin: .35rem .2rem 0; }
+.creditos-fotos { font-size: .7rem; color: rgba(255,243,214,.7); text-align: right; margin: .35rem .2rem 0; }
 .creditos-fotos a { color: inherit; }
 
 /* ---------- Contenido ---------- */
