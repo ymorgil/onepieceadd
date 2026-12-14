@@ -164,6 +164,8 @@
   ];
   // Imágenes propias opcionales (js/config.js → IMAGENES_ARCO y FONDO_MAPA): sustituyen a las de Unsplash.
   function propia(k) { var c = window.CONFIG || {}; return k === 0 ? c.FONDO_MAPA : (c.IMAGENES_ARCO || [])[k - 1]; }
+  // Imagen propia del reto (js/config.js → IMAGENES_RETOS), repartida en orden por los 100 retos.
+  function imagenReto(id) { var l = (window.CONFIG || {}).IMAGENES_RETOS || []; return l.length ? l[(id - 1) % l.length] : ''; }
   function fotoArco(a, w) { return propia(a) || foto(FOTOS[a - 1], w || 240, w || 240); }
 
   var POS = [[62, 72], [165, 85], [230, 140], [330, 140], [420, 62], [505, 205], [605, 140], [705, 62], [800, 205], [895, 140]];
@@ -394,7 +396,7 @@
       var cls = 'etapa';
       var mini = '';
       var estilo = '';
-      if (p && p.fin) { cls += ' hecha p' + p.p; mini = p.p + ' pts'; estilo = ' style="background-image:url(\'' + window.iconoReto(a.id, i) + '\')"'; }
+      if (p && p.fin) { cls += ' hecha p' + p.p; mini = p.p + ' pts'; estilo = ' style="background-image:' + (imagenReto(id) ? 'url(\'' + imagenReto(id) + '\'), ' : '') + 'url(\'' + window.iconoReto(a.id, i) + '\')"'; }
       else if (id === sig) cls += ' actual';
       else cls += ' bloq';
       if (id === S.retoVisto) cls += ' vista';
