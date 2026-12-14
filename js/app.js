@@ -166,8 +166,8 @@
   function propia(k) { var c = window.CONFIG || {}; return k === 0 ? c.FONDO_MAPA : (c.IMAGENES_ARCO || [])[k - 1]; }
   function fotoArco(a, w) { return propia(a) || foto(FOTOS[a - 1], w || 240, w || 240); }
 
-  var POS = [[70, 178], [160, 92], [255, 182], [350, 95], [445, 185], [540, 95], [635, 182], [730, 92], [825, 178], [905, 95]];
-  var COFRE = [968, 200];
+  var POS = [[62, 72], [165, 85], [230, 140], [330, 140], [420, 62], [505, 205], [605, 140], [705, 62], [800, 205], [895, 140]];
+  var COFRE = [965, 205];
   var R_ISLA = 30;
 
   function caminoSuave(pts) {
@@ -203,20 +203,39 @@
     h += '<radialGradient id="bajio" cx="50%" cy="50%" r="50%"><stop offset="55%" stop-color="#7fe0d6" stop-opacity=".75"/><stop offset="100%" stop-color="#7fe0d6" stop-opacity="0"/></radialGradient>';
     h += '<clipPath id="clip-isla"><circle r="' + R_ISLA + '"/></clipPath>';
     h += '<filter id="sombra-isla" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".55"/></filter>';
+    h += '<pattern id="calma" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="rgba(10,40,60,.35)"/><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,240,200,.12)" stroke-width="2"/></pattern>';
+    h += '<linearGradient id="roca" x1="0" x2="1"><stop offset="0" stop-color="#7a2a1a"/><stop offset=".5" stop-color="#b5452c"/><stop offset="1" stop-color="#6a2416"/></linearGradient>';
     h += '</defs>';
     // Mar realista (foto) + viñeta + retícula de carta náutica
     h += '<image href="' + (propia(0) || foto(FONDO_MAPA, 2000, 560)) + '" x="0" y="0" width="1000" height="280" preserveAspectRatio="xMidYMid slice"/>';
     h += '<rect width="1000" height="280" fill="#0b3550" opacity=".28"/>';
     h += '<rect width="1000" height="280" fill="url(#vineta)"/>';
-    for (var gx = 100; gx < 1000; gx += 100) h += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="280" stroke="rgba(255,240,200,.08)"/>';
-    for (var gy = 70; gy < 280; gy += 70) h += '<line x1="0" y1="' + gy + '" x2="1000" y2="' + gy + '" stroke="rgba(255,240,200,.08)"/>';
-    // Rumbos desde la rosa de los vientos
-    for (var k = 0; k < 16; k++) {
-      var ang = k * Math.PI / 8;
-      h += '<line x1="560" y1="250" x2="' + (560 + Math.cos(ang) * 900).toFixed(0) + '" y2="' + (250 + Math.sin(ang) * 900).toFixed(0) + '" stroke="rgba(255,240,200,.07)"/>';
-    }
-    h += rosaVientos(560, 250, 20);
-    h += '<text x="18" y="30" class="titulo-mapa">La Gran Ruta</text>';
+    // Carta del mundo (dibujo propio): Grand Line horizontal, Calm Belts, dos Red Line y los cuatro mares
+    var GL = [115, 165], CB = 20;
+    h += '<rect x="0" y="' + (GL[0] - CB) + '" width="1000" height="' + CB + '" fill="url(#calma)"/>';
+    h += '<rect x="0" y="' + GL[1] + '" width="1000" height="' + CB + '" fill="url(#calma)"/>';
+    h += '<rect x="0" y="' + GL[0] + '" width="1000" height="' + (GL[1] - GL[0]) + '" fill="rgba(120,210,230,.16)"/>';
+    h += '<line x1="0" y1="' + GL[0] + '" x2="1000" y2="' + GL[0] + '" stroke="rgba(255,240,200,.35)" stroke-dasharray="3 5"/>';
+    h += '<line x1="0" y1="' + GL[1] + '" x2="1000" y2="' + GL[1] + '" stroke="rgba(255,240,200,.35)" stroke-dasharray="3 5"/>';
+    [230, 605].forEach(function (rx) {
+      var d = 'M' + (rx - 13) + ',0';
+      for (var yy = 0; yy <= 280; yy += 20) d += ' L' + (rx - 13 + ((yy / 20) % 2 ? -4 : 3)) + ',' + yy;
+      d += ' L' + (rx + 13) + ',280';
+      for (var yy2 = 280; yy2 >= 0; yy2 -= 20) d += ' L' + (rx + 13 + ((yy2 / 20) % 2 ? 4 : -3)) + ',' + yy2;
+      h += '<path d="' + d + 'Z" fill="url(#roca)" stroke="#5a1a10" stroke-width="1.2" opacity=".92"/>';
+      h += '<text class="rotulo-red" transform="translate(' + (rx + 4) + ',255) rotate(-90)">RED LINE</text>';
+    });
+    h += '<text class="rotulo-mar" x="110" y="215">WEST BLUE</text>';
+    h += '<text class="rotulo-mar" x="115" y="26">EAST BLUE</text>';
+    h += '<text class="rotulo-mar" x="830" y="26">NORTH BLUE</text>';
+    h += '<text class="rotulo-mar" x="900" y="262">SOUTH BLUE</text>';
+    h += '<text class="rotulo-gl" x="415" y="157">PARAÍSO</text>';
+    h += '<text class="rotulo-gl" x="760" y="157">NUEVO MUNDO</text>';
+    h += '<text class="rotulo-calma" x="300" y="' + (GL[0] - 6) + '">CALM BELT</text>';
+    h += '<text class="rotulo-calma" x="690" y="' + (GL[1] + 14) + '">CALM BELT</text>';
+    h += '<text class="rotulo-gl" x="500" y="128">GRAND LINE</text>';
+    h += rosaVientos(955, 62, 20);
+    h += '<text x="16" y="270" class="titulo-mapa">La Gran Ruta</text>';
     h += '<path d="' + caminoSuave(todos) + '" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2.5" stroke-dasharray="7 7"/>';
     if (recorridos.length > 1) h += '<path d="' + caminoSuave(recorridos) + '" fill="none" stroke="#f0b93a" stroke-width="4" stroke-linecap="round"/>';
 
@@ -252,8 +271,8 @@
 
     // Barco
     var pb = S.estado.terminado ? COFRE : POS[actual - 1];
-    var bx = Math.max(pb[0] - 50, 30), by = pb[1] + 8, cfg = window.CONFIG || {};
-    h += '<g transform="translate(' + bx + ',' + by + ') scale(1.35)"><g class="barco">';
+    var bx = S.estado.terminado ? pb[0] - 42 : pb[0] + 28, by = pb[1] - 14, cfg = window.CONFIG || {};
+    h += '<g transform="translate(' + bx + ',' + by + ') scale(1.1)"><g class="barco">';
     if (cfg.IMAGEN_BARCO) {
       h += '<image href="' + cfg.IMAGEN_BARCO + '" x="-22" y="-30" width="44" height="44" preserveAspectRatio="xMidYMid meet"/>';
     } else {

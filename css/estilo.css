@@ -103,6 +103,10 @@ input:focus, textarea:focus { outline: 3px solid rgba(224,165,38,.5); border-col
 #mapa .num-isla { font-weight: 700; font-size: 13px; text-anchor: middle; fill: #fff3d6; }
 #mapa .barco { animation: balanceo 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes balanceo { 0%,100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-3px); } }
+#mapa .rotulo-mar { font-family: "Pirata One", Georgia, serif; font-size: 15px; letter-spacing: 3px; fill: rgba(255,243,214,.55); text-anchor: middle; }
+#mapa .rotulo-gl { font-family: "Pirata One", Georgia, serif; font-size: 13px; letter-spacing: 4px; fill: rgba(255,243,214,.45); text-anchor: middle; }
+#mapa .rotulo-calma { font-size: 9px; letter-spacing: 3px; fill: rgba(255,243,214,.5); text-anchor: middle; font-weight: 700; }
+#mapa .rotulo-red { font-size: 9px; letter-spacing: 3px; fill: rgba(255,230,210,.85); font-weight: 700; }
 .creditos-fotos { font-size: .7rem; color: rgba(255,243,214,.7); text-align: right; margin: .35rem .2rem 0; }
 .creditos-fotos a { color: inherit; }
 
