@@ -115,6 +115,7 @@ input:focus, textarea:focus { outline: 3px solid rgba(224,165,38,.5); border-col
 .arco-etiqueta { font-size: .8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--tinta2); font-weight: 700; }
 #panel-arco h2 { margin: .1rem 0 .2rem; font-size: 1.9rem; line-height: 1.1; }
 .arco-tema { font-weight: 600; color: var(--mar2); margin: 0 0 .5rem; }
+.arco-lore { font-size: .88rem; font-style: italic; background: rgba(224,165,38,.12); border-left: 3px solid var(--oro); padding: .35rem .6rem; border-radius: 6px; margin: .3rem 0 .6rem; }
 .arco-desc { font-size: .95rem; }
 .etapas { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: 1rem 0; }
 .etapa {

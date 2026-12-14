@@ -385,6 +385,7 @@
     var h = '<div class="arco-etiqueta">Arco ' + a.id + ' de 10</div>';
     h += '<h2>' + esc(a.isla) + '</h2>';
     h += '<p class="arco-tema">' + esc(a.tema) + '</p>';
+    if (a.lore) h += '<p class="arco-lore">🗺️ ' + esc(a.lore) + '</p>';
     h += '<p class="arco-desc">' + esc(a.descripcion) + '</p>';
     h += '<div class="etapas">';
     retosDeArco(a.id).forEach(function (id, i) {
@@ -603,6 +604,7 @@
       var pts = puntosArco(arco);
       h += '<div class="felicitacion"><p class="grande">🏝️🚩</p>';
       h += '<h2>¡Enhorabuena! Has conquistado ' + esc(a.isla) + '</h2>';
+      if (a.lore) h += '<p class="arco-lore">🗺️ ' + esc(a.lore) + '</p>';
       h += '<p>Has conseguido <b>' + pts + ' de 300 puntos</b> en esta isla. ';
       h += arco < 10
         ? 'Sigue navegando por la Gran Ruta: <b>pronto conseguirás el gran tesoro de Gol D. Roger</b>. ⚓</p>'

@@ -4,6 +4,7 @@ window.ARCOS = [
  {
   "id": 1,
   "isla": "Isla Dawn",
+  "lore": "Isla tranquila del East Blue. En su pueblo costero arranca el viaje de un joven que sueña con ser el Rey de los Piratas.",
   "tema": "Variables, parámetros y read",
   "descripcion": "Todo pirata empieza alistándose. Aquí aprenderás a escribir tu primer script: variables, parámetros y lectura del teclado.",
   "fichero": "bienvenida.sh"
@@ -11,6 +12,7 @@ window.ARCOS = [
  {
   "id": 2,
   "isla": "Loguetown",
+  "lore": "La «ciudad del principio y del fin»: aquí nació Gol D. Roger y aquí fue ejecutado. Es la última parada antes de la Grand Line.",
   "tema": "Leer ficheros línea a línea",
   "descripcion": "En esta isla se guardan los registros de la tripulación. Aprenderás a leer un fichero línea a línea y a separar sus campos.",
   "fichero": "lista_tripulantes.sh"
@@ -18,6 +20,7 @@ window.ARCOS = [
  {
   "id": 3,
   "isla": "Reverse Mountain",
+  "lore": "Montaña de la Red Line donde las corrientes de los cuatro mares suben por canales y se juntan en la cima para caer a la Grand Line.",
   "tema": "Condicionales: if, test y case",
   "descripcion": "Los caminos se separan: aquí tu script tendrá que tomar decisiones con if, elif, else, test y case.",
   "fichero": "revisa_barco.sh"
@@ -25,6 +28,7 @@ window.ARCOS = [
  {
   "id": 4,
   "isla": "Alabasta",
+  "lore": "Gran reino del desierto en Paraíso, castigado por una sequía que alguien provocó a escondidas.",
   "tema": "Bucles: for, while y copias de seguridad",
   "descripcion": "Las corrientes dan vueltas y vueltas… como los bucles. Harás copias de seguridad de todas las carpetas de la tripulación.",
   "fichero": "copia_bitacora.sh"
@@ -32,6 +36,7 @@ window.ARCOS = [
  {
   "id": 5,
   "isla": "Skypiea",
+  "lore": "Isla sobre un mar de nubes a 10.000 metros de altura. Para llegar hay que subir con una corriente que lanza los barcos al cielo.",
   "tema": "Alta masiva de usuarios",
   "descripcion": "¡Llegan nuevos reclutas! Cada fichero de la carpeta de fichas es un usuario, y cada línea, una carpeta que hay que crearle en su home.",
   "fichero": "alta_tripulacion.sh"
@@ -39,6 +44,7 @@ window.ARCOS = [
  {
   "id": 6,
   "isla": "Impel Down",
+  "lore": "La gran prisión submarina del Gobierno Mundial: cuanto más abajo, más terribles son sus niveles.",
   "tema": "Permisos, grupos y propietarios",
   "descripcion": "En esta isla todo está bajo llave. Prepararás una carpeta compartida de proyecto con sus grupos y permisos.",
   "fichero": "candados.sh"
@@ -46,6 +52,7 @@ window.ARCOS = [
  {
   "id": 7,
   "isla": "Isla Gyojin",
+  "lore": "Hogar de los hombres-pez, a 10.000 metros bajo el mar y bajo la Red Line. Es la puerta al Nuevo Mundo.",
   "tema": "Tuberías y filtros: grep, cut, sort, uniq, awk",
   "descripcion": "Las corrientes llevan los datos de un comando a otro. Analizarás el registro del puerto con tuberías y filtros.",
   "fichero": "vigia_puerto.sh"
@@ -53,6 +60,7 @@ window.ARCOS = [
  {
   "id": 8,
   "isla": "Wano",
+  "lore": "País cerrado del Nuevo Mundo, rodeado de cascadas gigantes y tierra de samuráis.",
   "tema": "Funciones y menús",
   "descripcion": "Quien lleva el timón necesita un buen panel de mando. Construirás un menú de administración con funciones.",
   "fichero": "timonel.sh"
@@ -60,6 +68,7 @@ window.ARCOS = [
  {
   "id": 9,
   "isla": "Thriller Bark",
+  "lore": "Un barco tan grande que parece una isla, siempre envuelto en niebla, lleno de zombis y sombras robadas.",
   "tema": "Procesos, señales y cron",
   "descripcion": "De noche aparecen los espíritus… y los procesos que se cuelgan. Montarás una guardia nocturna que vigila un servicio.",
   "fichero": "guardia_nocturna.sh"
@@ -67,6 +76,7 @@ window.ARCOS = [
  {
   "id": 10,
   "isla": "Laugh Tale",
+  "lore": "La última isla de la Grand Line. Solo una tripulación ha llegado hasta ella: la de Gol D. Roger, que dejó allí su gran tesoro.",
   "tema": "El gran script: getopts, arrays y CSV",
   "descripcion": "¡La última isla! Aquí se esconde el tesoro. Usarás todo lo aprendido en un gestor de altas y bajas masivas desde un CSV.",
   "fichero": "gestor_tripulacion.sh"
