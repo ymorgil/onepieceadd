@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Gran Ruta del Scripting</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏴‍☠️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<section id="pantalla-login" class="pantalla">
+  <div class="login-caja pergamino">
+    <div class="login-bandera">🏴‍☠️</div>
+    <h1>La Gran Ruta<br>del Scripting</h1>
+    <p class="sub">10 islas · 100 retos de Bash · un tesoro legendario</p>
+    <form id="form-login" autocomplete="on">
+      <label>Usuario <input id="login-usuario" name="username" autocomplete="username" required></label>
+      <label>Contraseña <input id="login-clave" name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn-oro" type="submit">⚓ Embarcar</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+    <p class="nota">¿No tienes usuario? Pídeselo a tu capitán (profesor).</p>
+  </div>
+</section>
+
+<!-- ===================== JUEGO ===================== -->
+<section id="pantalla-juego" class="pantalla oculto">
+  <header class="barra">
+    <div class="marca">🏴‍☠️ <span>La Gran Ruta del Scripting</span></div>
+    <div class="stats">
+      <span class="stat" title="Puntos"><b id="st-puntos">0</b> / 3000 pts</span>
+      <span class="stat" title="Retos completados"><b id="st-retos">0</b> / 100 retos</span>
+      <span class="stat quien" id="st-usuario"></span>
+    </div>
+    <nav class="acciones">
+      <button class="btn btn-peq" id="btn-ranking">🏆 Ranking</button>
+      <button class="btn btn-peq oculto" id="btn-admin">🧭 Capitán</button>
+      <button class="btn btn-peq" id="btn-clave" title="Cambiar contraseña">🔑</button>
+      <button class="btn btn-peq" id="btn-salir">Salir</button>
+    </nav>
+  </header>
+
+  <div class="mapa-cont">
+    <svg id="mapa" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de la Gran Ruta"></svg>
+  </div>
+
+  <main class="contenido">
+    <section id="panel-arco" class="pergamino"></section>
+    <section id="panel-reto" class="pergamino"></section>
+  </main>
+  <footer class="pie">Juego educativo de scripting en Bash · CIFP Villa de Agüimes</footer>
+</section>
+
+<!-- ===================== MODAL ===================== -->
+<div id="modal" class="modal oculto" role="dialog" aria-modal="true">
+  <div class="modal-caja pergamino">
+    <button class="modal-cerrar" id="modal-cerrar" aria-label="Cerrar">✕</button>
+    <div id="modal-cuerpo"></div>
+  </div>
+</div>
+
+<div id="aviso" class="aviso oculto"></div>
+
+<script src="js/config.js"></script>
+<script src="js/retos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

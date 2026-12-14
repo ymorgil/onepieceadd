@@ -1,0 +1,630 @@
+/* La Gran Ruta del Scripting — cliente web
+ * Toda la lógica de puntos y soluciones vive en el servidor (Apps Script).
+ */
+(function () {
+  'use strict';
+
+  var TOTAL = 100, POR_ARCO = 10, MAX_PUNTOS = 3000, PUNTOS = [30, 20, 10];
+  var CLAVE_TOKEN = 'granruta_token';
+
+  var S = {
+    token: localStorage.getItem(CLAVE_TOKEN) || '',
+    estado: null,
+    arcoVisto: 1,
+    retoVisto: 1,
+    fallosOpcion: {},    // id -> [índices fallados en esta sesión]
+    ultimo: null,        // último resultado de responder (para el panel)
+    ocupado: false
+  };
+
+  var $ = function (sel) { return document.querySelector(sel); };
+  var RETO = {};
+  window.RETOS.forEach(function (r) { RETO[r.id] = r; });
+
+  // -------------------------------------------------------------------------
+  // Utilidades
+  // -------------------------------------------------------------------------
+  function esc(t) {
+    return String(t === undefined || t === null ? '' : t)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function resaltar(codigo) {
+    return codigo.split('\n').map(function (l) {
+      var t = l.trim();
+      if (t.indexOf('#') === 0 && t.indexOf('#!') !== 0) return '<span class="com">' + esc(l) + '</span>';
+      return esc(l).replace(/___/g, '<span class="hueco">___</span>');
+    }).join('\n');
+  }
+
+  function aviso(texto, esError) {
+    var a = $('#aviso');
+    a.textContent = texto;
+    a.className = 'aviso' + (esError ? ' error' : '');
+    clearTimeout(aviso._t);
+    aviso._t = setTimeout(function () { a.className = 'aviso oculto'; }, 3500);
+  }
+
+  function arcoDe(id) { return Math.ceil(id / POR_ARCO); }
+  function retosDeArco(a) { var l = []; for (var i = (a - 1) * POR_ARCO + 1; i <= a * POR_ARCO; i++) l.push(i); return l; }
+  function prog(id) { return (S.estado && S.estado.progreso[id]) || null; }
+  function fin(id) { var p = prog(id); return !!(p && p.fin); }
+  function arcoTerminado(a) { return retosDeArco(a).every(fin); }
+  function arcoActual() { return S.estado.siguiente ? arcoDe(S.estado.siguiente) : 10; }
+  function puntosArco(a) { return retosDeArco(a).reduce(function (s, id) { var p = prog(id); return s + (p ? p.p : 0); }, 0); }
+  function nombreCorto(isla) { return isla.replace(/^Isla (del |de los |de las |de la |de )/, ''); }
+
+  // -------------------------------------------------------------------------
+  // API
+  // -------------------------------------------------------------------------
+  function api(accion, datos) {
+    var cuerpo = Object.assign({ accion: accion, token: S.token }, datos || {});
+    var p;
+    if (window.MOCK_API) {
+      p = Promise.resolve(window.MOCK_API(cuerpo));
+    } else {
+      p = fetch(window.CONFIG.API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(cuerpo)
+      }).then(function (r) { return r.json(); });
+    }
+    return p.then(function (res) {
+      if (!res.ok) {
+        if (res.error === 'SESION') { cerrarSesionLocal(); throw new Error('Tu sesión ha caducado. Vuelve a entrar.'); }
+        throw new Error(res.error || 'Error desconocido');
+      }
+      return res;
+    }, function () {
+      throw new Error('No se pudo conectar con el servidor. Revisa tu conexión.');
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Login
+  // -------------------------------------------------------------------------
+  function mostrarLogin() {
+    $('#pantalla-juego').classList.add('oculto');
+    $('#pantalla-login').classList.remove('oculto');
+    $('#login-usuario').focus();
+  }
+
+  function cerrarSesionLocal() {
+    S.token = '';
+    S.estado = null;
+    localStorage.removeItem(CLAVE_TOKEN);
+    cerrarModal();
+    mostrarLogin();
+  }
+
+  $('#form-login').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var boton = e.target.querySelector('button');
+    $('#login-error').textContent = '';
+    boton.disabled = true;
+    boton.textContent = 'Izando velas…';
+    api('login', { usuario: $('#login-usuario').value, clave: $('#login-clave').value })
+      .then(function (res) {
+        S.token = res.token;
+        localStorage.setItem(CLAVE_TOKEN, res.token);
+        $('#login-clave').value = '';
+        entrar(res.estado);
+      })
+      .catch(function (err) { $('#login-error').textContent = err.message; })
+      .then(function () { boton.disabled = false; boton.textContent = '⚓ Embarcar'; });
+  });
+
+  function entrar(estado) {
+    S.estado = estado;
+    S.fallosOpcion = {};
+    S.ultimo = null;
+    S.arcoVisto = arcoActual();
+    S.retoVisto = estado.siguiente || TOTAL;
+    $('#pantalla-login').classList.add('oculto');
+    $('#pantalla-juego').classList.remove('oculto');
+    $('#btn-admin').classList.toggle('oculto', estado.rol !== 'admin');
+    render();
+    if (estado.terminado) setTimeout(mostrarTesoro, 400);
+  }
+
+  $('#btn-salir').addEventListener('click', function () {
+    api('logout').catch(function () {}).then(cerrarSesionLocal);
+  });
+
+  // -------------------------------------------------------------------------
+  // Render general
+  // -------------------------------------------------------------------------
+  function render() {
+    var e = S.estado;
+    $('#st-puntos').textContent = e.puntos;
+    $('#st-retos').textContent = e.completados;
+    $('#st-usuario').textContent = '🏴‍☠️ ' + e.nombre + (e.intento > 1 ? ' · intento ' + e.intento : '');
+    renderMapa();
+    renderArco();
+    renderReto();
+  }
+
+  // ---------- Mapa ----------
+  var POS = [[70, 165], [160, 82], [255, 172], [350, 85], [445, 175], [540, 85], [635, 172], [730, 82], [825, 168], [905, 85]];
+  var COFRE = [965, 185];
+
+  function caminoSuave(pts) {
+    if (pts.length < 2) return '';
+    var d = 'M' + pts[0][0] + ',' + pts[0][1];
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      var c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ' C' + c1.join(',') + ' ' + c2.join(',') + ' ' + p2.join(',');
+    }
+    return d;
+  }
+
+  function renderMapa() {
+    var actual = arcoActual();
+    var todos = POS.concat([COFRE]);
+    var recorridos = S.estado.terminado ? todos : POS.slice(0, actual);
+    var h = '';
+    // olas decorativas
+    [[30, 40], [210, 230], [420, 30], [600, 240], [780, 35], [470, 125], [120, 240], [880, 235]].forEach(function (o) {
+      h += '<path class="ola" d="M' + o[0] + ',' + o[1] + ' q8,-7 16,0 t16,0 t16,0"/>';
+    });
+    h += '<text x="18" y="28" fill="rgba(255,255,255,.75)" font-family="Pirata One, serif" font-size="20">La Gran Ruta</text>';
+    h += '<path d="' + caminoSuave(todos) + '" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="8 8"/>';
+    if (recorridos.length > 1) h += '<path d="' + caminoSuave(recorridos) + '" fill="none" stroke="#e0a526" stroke-width="4"/>';
+
+    window.ARCOS.forEach(function (a, i) {
+      var x = POS[i][0], y = POS[i][1];
+      var bloq = a.id > actual;
+      var hecho = arcoTerminado(a.id);
+      var cls = 'isla' + (bloq ? ' bloqueada' : '') + (a.id === S.arcoVisto ? ' seleccionada' : '');
+      h += '<g class="' + cls + '" data-arco="' + a.id + '" transform="translate(' + x + ',' + y + ')" tabindex="0" role="button" aria-label="' + esc(a.isla) + '">';
+      h += '<title>' + esc(a.isla + ' — ' + a.tema) + '</title>';
+      h += '<ellipse cx="0" cy="6" rx="38" ry="20" fill="rgba(255,255,255,.18)"/>';
+      h += '<ellipse class="isla-arena" cx="0" cy="2" rx="33" ry="19" fill="#e8cf8f" stroke="#b8975a" stroke-width="2"/>';
+      h += '<path d="M-24,0 q6,-20 22,-14 q12,-12 24,2 q2,10 -8,12 q-20,6 -38,0z" fill="' + (bloq ? '#6c7a6a' : '#3f8f4f') + '"/>';
+      h += '<circle cx="0" cy="2" r="11" fill="#fffaf0" stroke="#3b2a1a" stroke-width="1.5"/>';
+      h += '<text class="num-isla" x="0" y="7">' + a.id + '</text>';
+      h += '<text class="nombre-isla" x="0" y="42">' + esc(nombreCorto(a.isla)) + '</text>';
+      if (hecho) h += '<text x="16" y="-12" font-size="20">🚩</text>';
+      if (bloq) h += '<text x="16" y="-10" font-size="15">🔒</text>';
+      h += '</g>';
+    });
+
+    // Cofre final
+    var abierto = S.estado.terminado;
+    h += '<g class="isla' + (abierto ? '' : ' bloqueada') + '" data-cofre="1" transform="translate(' + COFRE[0] + ',' + COFRE[1] + ')" tabindex="0" role="button" aria-label="Cofre del gran tesoro">';
+    h += '<title>El gran tesoro de Bin Royer</title>';
+    h += '<ellipse cx="0" cy="14" rx="28" ry="10" fill="#e8cf8f" stroke="#b8975a"/>';
+    h += '<rect x="-16" y="-4" width="32" height="18" rx="3" fill="#7a4a1e" stroke="#3b2a1a" stroke-width="1.5"/>';
+    h += '<path d="M-16,-4 q16,-16 32,0z" fill="#9a5f28" stroke="#3b2a1a" stroke-width="1.5"/>';
+    h += '<rect x="-3" y="-3" width="6" height="8" fill="#e0a526"/>';
+    h += '<text class="nombre-isla" x="0" y="42">Cofre</text>';
+    h += '</g>';
+
+    // Barco
+    var pb = S.estado.terminado ? COFRE : POS[actual - 1];
+    h += '<text class="barco" x="' + (pb[0] - 34) + '" y="' + (pb[1] - 18) + '" font-size="30">⛵</text>';
+
+    var svg = $('#mapa');
+    svg.innerHTML = h;
+    svg.querySelectorAll('[data-arco]').forEach(function (g) {
+      var ir = function () {
+        var a = Number(g.getAttribute('data-arco'));
+        if (a > arcoActual()) { aviso('Esa isla aún está en la niebla. ¡Termina antes la anterior!'); return; }
+        S.arcoVisto = a;
+        var ids = retosDeArco(a);
+        S.retoVisto = (S.estado.siguiente && arcoDe(S.estado.siguiente) === a) ? S.estado.siguiente : ids[0];
+        S.ultimo = null;
+        render();
+      };
+      g.addEventListener('click', ir);
+      g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') ir(); });
+    });
+    svg.querySelector('[data-cofre]').addEventListener('click', function () {
+      if (S.estado.terminado) mostrarTesoro();
+      else aviso('El cofre solo se abre al completar las 10 islas.');
+    });
+  }
+
+  // ---------- Panel de arco ----------
+  function renderArco() {
+    var a = window.ARCOS[S.arcoVisto - 1];
+    var sig = S.estado.siguiente;
+    var h = '<div class="arco-etiqueta">Arco ' + a.id + ' de 10</div>';
+    h += '<h2>' + esc(a.isla) + '</h2>';
+    h += '<p class="arco-tema">' + esc(a.tema) + '</p>';
+    h += '<p class="arco-desc">' + esc(a.descripcion) + '</p>';
+    h += '<div class="etapas">';
+    retosDeArco(a.id).forEach(function (id, i) {
+      var p = prog(id);
+      var cls = 'etapa';
+      var mini = '';
+      if (p && p.fin) { cls += ' p' + p.p; mini = p.p + ' pts'; }
+      else if (id === sig) cls += ' actual';
+      else cls += ' bloq';
+      if (id === S.retoVisto) cls += ' vista';
+      h += '<button class="' + cls + '" data-reto="' + id + '" title="Reto ' + id + '">' + (i + 1) + (mini ? '<small>' + mini + '</small>' : '') + '</button>';
+    });
+    h += '</div>';
+    h += '<div class="leyenda"><span><i style="background:#e0a526"></i>30</span><span><i style="background:#a9b4bf"></i>20</span><span><i style="background:#c0793d"></i>10</span><span><i style="background:#f0c9c4"></i>0</span></div>';
+    h += '<p class="puntos-arco">Botín de la isla: ' + puntosArco(a.id) + ' / 300 pts</p>';
+    if (arcoTerminado(a.id)) h += '<button class="btn btn-oro" id="btn-guion">📜 Ver el gran script de la isla</button>';
+    var panel = $('#panel-arco');
+    panel.innerHTML = h;
+    panel.querySelectorAll('[data-reto]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = Number(b.getAttribute('data-reto'));
+        if (!fin(id) && id !== sig) { aviso('Primero tienes que superar los retos anteriores.'); return; }
+        S.retoVisto = id;
+        if (!S.ultimo || S.ultimo.id !== id) S.ultimo = null;
+        renderArco();
+        renderReto();
+      });
+    });
+    var bg = $('#btn-guion');
+    if (bg) bg.addEventListener('click', function () { verGuion(a.id, false); });
+  }
+
+  // ---------- Panel de reto ----------
+  function cabeceraReto(r, p, interactivo) {
+    var h = '<div class="reto-cab"><div><div class="reto-num">Reto ' + r.id + ' de 100 · Isla ' + r.arco + ' · ' + (((r.id - 1) % POR_ARCO) + 1) + '/10</div>';
+    h += '<h3>' + esc(r.titulo) + '</h3></div>';
+    if (interactivo) {
+      var f = p ? p.f : 0;
+      h += '<div class="intentos" title="Intentos">';
+      for (var i = 0; i < 3; i++) h += '<span class="vida' + (i < f ? ' perdida' : '') + '">❤️</span>';
+      h += '<span>&nbsp;vale ' + PUNTOS[f] + ' pts</span></div>';
+    }
+    h += '</div>';
+    h += '<div class="enunciado">' + r.enunciado + '</div>';
+    if (r.codigo) h += '<pre class="codigo"><code>' + resaltar(r.codigo) + '</code></pre>';
+    return h;
+  }
+
+  function renderReto() {
+    var panel = $('#panel-reto');
+    var e = S.estado;
+    if (e.terminado && !S.retoVisto) S.retoVisto = TOTAL;
+    var id = S.retoVisto;
+    var r = RETO[id];
+    var p = prog(id);
+    var h;
+
+    if (p && p.fin) {
+      // Reto ya terminado: revisión
+      h = cabeceraReto(r, p, false);
+      if (r.tipo === 'opcion') {
+        h += '<div class="opciones">';
+        r.opciones.forEach(function (o, i) {
+          var bien = o === p.sol;
+          h += '<button class="opcion' + (bien ? ' bien' : '') + '" disabled><span class="letra">' + 'ABCD'[i] + '</span><span>' + o + '</span></button>';
+        });
+        h += '</div>';
+      }
+      h += bloqueResultado(id, p);
+      h += '<div class="botones-fin">';
+      if (e.siguiente) h += '<button class="btn btn-oro" id="btn-siguiente">Ir al reto ' + e.siguiente + ' ➜</button>';
+      else h += '<button class="btn btn-oro" id="btn-tesoro">🧰 Abrir el cofre del tesoro</button>';
+      h += '</div>';
+      panel.innerHTML = h;
+      var bs = $('#btn-siguiente');
+      if (bs) bs.addEventListener('click', irSiguiente);
+      var bt = $('#btn-tesoro');
+      if (bt) bt.addEventListener('click', mostrarTesoro);
+      return;
+    }
+
+    if (id !== e.siguiente) {
+      panel.innerHTML = '<h3>🔒 Reto bloqueado</h3><p>Supera los retos anteriores para llegar hasta aquí.</p>';
+      return;
+    }
+
+    // Reto actual: interactivo
+    h = cabeceraReto(r, p, true);
+    if (r.tipo === 'opcion') {
+      var malas = S.fallosOpcion[id] || [];
+      h += '<div class="opciones">';
+      r.opciones.forEach(function (o, i) {
+        var mal = malas.indexOf(i) >= 0;
+        h += '<button class="opcion' + (mal ? ' mal' : '') + '" data-op="' + i + '"' + (mal ? ' disabled' : '') + '><span class="letra">' + 'ABCD'[i] + '</span><span>' + o + '</span></button>';
+      });
+      h += '</div>';
+    } else {
+      h += '<form class="respuesta-texto" id="form-texto" autocomplete="off">';
+      h += '<input id="resp-texto" placeholder="Escribe tu respuesta…" spellcheck="false" autocapitalize="off" aria-label="Respuesta">';
+      h += '<button class="btn btn-oro" type="submit">Comprobar</button></form>';
+    }
+    if (S.ultimo && S.ultimo.id === id && !S.ultimo.res.correcto) {
+      var q = S.ultimo.res.intentosRestantes;
+      h += '<div class="resultado mal"><h4>✗ ¡Agua en la bodega! Respuesta incorrecta.</h4>Te ' + (q === 1 ? 'queda 1 intento' : 'quedan ' + q + ' intentos') + '. Ahora el reto vale ' + PUNTOS[3 - q] + ' puntos.</div>';
+    }
+    panel.innerHTML = h;
+
+    if (r.tipo === 'opcion') {
+      panel.querySelectorAll('[data-op]').forEach(function (b) {
+        b.addEventListener('click', function () { enviar(id, Number(b.getAttribute('data-op'))); });
+      });
+    } else {
+      var inp = $('#resp-texto');
+      inp.focus();
+      $('#form-texto').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (!inp.value.trim()) { aviso('Escribe una respuesta antes de comprobar.'); return; }
+        enviar(id, inp.value);
+      });
+    }
+  }
+
+  function bloqueResultado(id, p) {
+    var h;
+    if (p.ok) {
+      var intento = p.f + 1;
+      h = '<div class="resultado bien"><h4>✓ ¡Correcto! +' + p.p + ' puntos</h4>';
+      h += 'Lo resolviste ' + (intento === 1 ? 'a la primera' : 'en el intento ' + intento) + '.';
+    } else {
+      h = '<div class="resultado mal"><h4>✗ Sin intentos: 0 puntos</h4>';
+      h += 'La respuesta correcta era: <span class="solucion">' + (RETO[id].tipo === 'opcion' ? p.sol : esc(p.sol)) + '</span>';
+    }
+    if (p.exp) h += '<p class="explicacion">💡 ' + p.exp + '</p>';
+    return h + '</div>';
+  }
+
+  function irSiguiente() {
+    var sig = S.estado.siguiente;
+    if (!sig) return;
+    S.retoVisto = sig;
+    S.arcoVisto = arcoDe(sig);
+    S.ultimo = null;
+    render();
+    $('#panel-reto').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function enviar(id, respuesta) {
+    if (S.ocupado) return;
+    S.ocupado = true;
+    var panel = $('#panel-reto');
+    panel.classList.add('cargando');
+    api('responder', { id: id, respuesta: respuesta })
+      .then(function (res) {
+        var e = S.estado;
+        var p = e.progreso[id] || { f: 0, ok: false, p: 0 };
+        p.f = res.fallos;
+        p.ok = res.correcto;
+        p.p = res.ganados;
+        p.fin = res.fin;
+        if (res.fin) { p.sol = res.solucion; p.exp = res.explicacion; }
+        e.progreso[id] = p;
+        e.puntos = res.puntos;
+        e.completados = res.completados;
+        e.siguiente = res.siguiente;
+        e.terminado = res.siguiente === null;
+        S.ultimo = { id: id, res: res };
+        if (!res.correcto && RETO[id].tipo === 'opcion') {
+          (S.fallosOpcion[id] = S.fallosOpcion[id] || []).push(respuesta);
+        }
+        render();
+        if (!res.correcto && !res.fin) {
+          panel.classList.add('temblor');
+          setTimeout(function () { panel.classList.remove('temblor'); }, 400);
+        }
+        if (res.arcoCompletado) {
+          setTimeout(function () { mostrarGuion(res.arcoCompletado, res.guion, true, !!res.juegoCompletado); }, 700);
+        } else if (res.juegoCompletado) {
+          setTimeout(mostrarTesoro, 700);
+        }
+      })
+      .catch(function (err) { aviso(err.message, true); })
+      .then(function () { S.ocupado = false; panel.classList.remove('cargando'); });
+  }
+
+  // -------------------------------------------------------------------------
+  // Modales
+  // -------------------------------------------------------------------------
+  var alCerrar = null;
+  function abrirModal(html, cb) {
+    $('#modal-cuerpo').innerHTML = html;
+    $('#modal').classList.remove('oculto');
+    alCerrar = cb || null;
+    $('#modal .modal-caja').scrollTop = 0;
+  }
+  function cerrarModal() {
+    $('#modal').classList.add('oculto');
+    var cb = alCerrar;
+    alCerrar = null;
+    if (cb) cb();
+  }
+  $('#modal-cerrar').addEventListener('click', cerrarModal);
+  $('#modal').addEventListener('click', function (e) { if (e.target.id === 'modal') cerrarModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#modal').classList.contains('oculto')) cerrarModal(); });
+
+  function verGuion(arco) {
+    api('guion', { arco: arco })
+      .then(function (res) { mostrarGuion(arco, res.guion, false, false); })
+      .catch(function (err) { aviso(err.message, true); });
+  }
+
+  function mostrarGuion(arco, g, celebrar, luegoTesoro) {
+    var a = window.ARCOS[arco - 1];
+    var h = '';
+    if (celebrar) {
+      var pts = puntosArco(arco);
+      h += '<div class="felicitacion"><p class="grande">🏝️🚩</p>';
+      h += '<h2>¡Enhorabuena! Has conquistado la ' + esc(a.isla) + '</h2>';
+      h += '<p>Has conseguido <b>' + pts + ' de 300 puntos</b> en esta isla. ';
+      h += arco < 10
+        ? 'Sigue navegando por la Gran Ruta: <b>pronto conseguirás el gran tesoro de Bin Royer</b>. ⚓</p>'
+        : '¡Has llegado al final de la Gran Ruta! <b>El gran tesoro de Bin Royer te espera.</b> 🧰</p>';
+      h += '</div>';
+    } else {
+      h += '<h2>📜 ' + esc(a.isla) + '</h2>';
+    }
+    h += '<h3>El gran script de la isla: <code>' + esc(g.fichero) + '</code></h3>';
+    h += '<p>Este es el script completo sobre el que has trabajado en los 10 retos del arco:</p>';
+    h += '<pre class="codigo"><code>' + resaltar(g.script) + '</code></pre>';
+    h += '<h3>Cómo funciona</h3><ul class="lista-exp">';
+    g.explicaciones.forEach(function (x) { h += '<li>' + x + '</li>'; });
+    h += '</ul>';
+    h += '<div class="botones-fin"><button class="btn btn-oro" id="btn-seguir">' + (luegoTesoro ? '🧰 Abrir el cofre del tesoro' : '⛵ Seguir navegando') + '</button></div>';
+    abrirModal(h, luegoTesoro ? function () { setTimeout(mostrarTesoro, 200); } : function () { if (celebrar) irSiguiente(); });
+    $('#btn-seguir').addEventListener('click', cerrarModal);
+  }
+
+  function mostrarTesoro() {
+    var e = S.estado;
+    var extra = (Math.floor(e.puntos / MAX_PUNTOS * 100) / 100).toFixed(2).replace('.', ',');
+    var h = '<div class="felicitacion">';
+    h += '<svg class="cofre" viewBox="0 0 220 170" aria-hidden="true">' +
+      '<g class="brillos" fill="#ffd77a"><circle cx="70" cy="60" r="5"/><circle cx="110" cy="40" r="7"/><circle cx="150" cy="58" r="5"/><circle cx="95" cy="70" r="4"/><circle cx="128" cy="72" r="4"/>' +
+      '<path d="M110 5 l4 14 14 4 -14 4 -4 14 -4 -14 -14 -4 14 -4z"/></g>' +
+      '<rect x="40" y="85" width="140" height="70" rx="8" fill="#7a4a1e" stroke="#3b2a1a" stroke-width="4"/>' +
+      '<rect x="40" y="85" width="140" height="14" fill="#e0a526" stroke="#3b2a1a" stroke-width="3"/>' +
+      '<rect x="100" y="95" width="20" height="26" rx="3" fill="#e0a526" stroke="#3b2a1a" stroke-width="3"/>' +
+      '<g class="tapa"><path d="M36 88 q74 -60 148 0z" fill="#9a5f28" stroke="#3b2a1a" stroke-width="4"/>' +
+      '<path d="M60 72 q50 -36 100 0" fill="none" stroke="#e0a526" stroke-width="5"/></g></svg>';
+    h += '<h2>¡Has encontrado el gran tesoro de Bin Royer!</h2>';
+    h += '<p>Has completado las 10 islas y los 100 retos de la Gran Ruta del Scripting.</p>';
+    h += '<p class="marcador-final">' + e.puntos + ' / ' + MAX_PUNTOS + ' pts</p>';
+    h += '<p>Tu botín equivale a <b>' + extra + ' puntos extra</b> (puntos ÷ 3000).</p>';
+    h += '<div class="tesoro-msg">🏴‍☠️ ¿Quieres volver a zarpar desde la primera isla? <b>Avisa a tu profesor</b>: él te habilitará un nuevo intento desde el panel del capitán.</div>';
+    h += '<div class="botones-fin" style="justify-content:center"><button class="btn" id="btn-ver-ranking">🏆 Ver el ranking</button></div>';
+    h += '</div>';
+    abrirModal(h);
+    $('#btn-ver-ranking').addEventListener('click', function () { cerrarModal(); abrirRanking(); });
+  }
+
+  // ---------- Ranking ----------
+  $('#btn-ranking').addEventListener('click', abrirRanking);
+  function abrirRanking() {
+    abrirModal('<h2>🏆 Ranking de piratas</h2><p>Cargando…</p>');
+    api('ranking').then(function (res) {
+      var medalla = function (i) { return ['🥇', '🥈', '🥉'][i] || (i + 1); };
+      var tabla1 = '<table><thead><tr><th>#</th><th>Pirata</th><th>Puntos</th><th>Retos</th><th>Intento</th></tr></thead><tbody>';
+      res.ranking.forEach(function (u, i) {
+        tabla1 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td>' + esc(u.nombre) + ' <small>(' + esc(u.usuario) + ')</small></td><td>' + u.puntos + '</td><td>' + u.completados + '/100</td><td>' + u.intento + '</td></tr>';
+      });
+      if (!res.ranking.length) tabla1 += '<tr><td colspan="5">Todavía no hay tripulantes.</td></tr>';
+      tabla1 += '</tbody></table>';
+      var tabla2 = '<table><thead><tr><th>#</th><th>Pirata</th><th>Puntos</th><th>Intento</th><th>Terminado</th></tr></thead><tbody>';
+      res.historial.forEach(function (u, i) {
+        tabla2 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td>' + esc(u.nombre) + '</td><td>' + u.puntos + '</td><td>' + u.intento + '</td><td>' + esc(String(u.terminado).slice(0, 10)) + '</td></tr>';
+      });
+      if (!res.historial.length) tabla2 += '<tr><td colspan="5">Nadie ha encontrado el tesoro… todavía.</td></tr>';
+      tabla2 += '</tbody></table>';
+      var h = '<h2>🏆 Ranking de piratas</h2>';
+      h += '<div class="pestanas"><button class="btn btn-peq activa" data-tab="1">Travesía actual</button><button class="btn btn-peq" data-tab="2">Tesoros encontrados</button></div>';
+      h += '<div id="tab1">' + tabla1 + '</div><div id="tab2" class="oculto">' + tabla2 + '</div>';
+      $('#modal-cuerpo').innerHTML = h;
+      $('#modal-cuerpo').querySelectorAll('[data-tab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = b.getAttribute('data-tab');
+          $('#modal-cuerpo').querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('activa', x === b); });
+          $('#tab1').classList.toggle('oculto', t !== '1');
+          $('#tab2').classList.toggle('oculto', t !== '2');
+        });
+      });
+    }).catch(function (err) { $('#modal-cuerpo').innerHTML = '<h2>Ranking</h2><p class="error">' + esc(err.message) + '</p>'; });
+  }
+
+  // ---------- Cambiar contraseña ----------
+  $('#btn-clave').addEventListener('click', function () {
+    var h = '<h2>🔑 Cambiar contraseña</h2><form id="form-clave" class="admin-form" style="max-width:360px">';
+    h += '<label>Contraseña actual <input type="password" id="cl-actual" autocomplete="current-password" required></label>';
+    h += '<label>Nueva contraseña <input type="password" id="cl-nueva" autocomplete="new-password" minlength="4" required></label>';
+    h += '<label>Repite la nueva <input type="password" id="cl-nueva2" autocomplete="new-password" minlength="4" required></label>';
+    h += '<button class="btn btn-oro" type="submit">Guardar</button><p class="error" id="cl-error"></p></form>';
+    abrirModal(h);
+    $('#form-clave').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if ($('#cl-nueva').value !== $('#cl-nueva2').value) { $('#cl-error').textContent = 'Las contraseñas nuevas no coinciden'; return; }
+      api('cambiarClave', { actual: $('#cl-actual').value, nueva: $('#cl-nueva').value })
+        .then(function () { cerrarModal(); aviso('Contraseña cambiada. ¡Guárdala bien!'); })
+        .catch(function (err) { $('#cl-error').textContent = err.message; });
+    });
+  });
+
+  // ---------- Panel del capitán (admin) ----------
+  $('#btn-admin').addEventListener('click', abrirAdmin);
+
+  function claveAleatoria() {
+    var c = 'abcdefghjkmnpqrstuvwxyz23456789', s = '';
+    for (var i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)];
+    return s;
+  }
+
+  function abrirAdmin() {
+    abrirModal('<h2>🧭 Panel del capitán</h2><p>Cargando tripulación…</p>');
+    api('adminListar').then(function (res) {
+      var h = '<h2>🧭 Panel del capitán</h2>';
+      h += '<h3>Añadir tripulantes</h3>';
+      h += '<form id="form-alta" class="admin-form">';
+      h += '<p style="margin:0">Un tripulante por línea con el formato <code>usuario;Nombre y apellidos;contraseña</code>. Si dejas la contraseña vacía, se genera una.</p>';
+      h += '<textarea id="alta-lista" aria-label="Lista de tripulantes" placeholder="ana.ruiz;Ana Ruiz;\nluis.perez;Luis Pérez;Mar2026"></textarea>';
+      h += '<div><button class="btn btn-oro" type="submit">➕ Crear usuarios</button></div>';
+      h += '<div id="alta-res"></div></form>';
+      h += '<h3>Tripulación (' + res.usuarios.length + ')</h3>';
+      h += '<div style="overflow-x:auto"><table><thead><tr><th>Usuario</th><th>Nombre</th><th>Puntos</th><th>Retos</th><th>Intento</th><th>Acciones</th></tr></thead><tbody>';
+      res.usuarios.forEach(function (u) {
+        h += '<tr><td>' + esc(u.usuario) + (u.rol === 'admin' ? ' ⭐' : '') + '</td><td>' + esc(u.nombre) + '</td><td>' + u.puntos + '</td><td>' + u.completados + '/100</td><td>' + u.intento + '</td><td class="td-acciones">';
+        h += '<button class="btn btn-peq" data-acc="clave" data-u="' + esc(u.usuario) + '">🔑 Clave</button>';
+        if (u.rol !== 'admin') {
+          h += '<button class="btn btn-peq" data-acc="intento" data-u="' + esc(u.usuario) + '">🔄 Nuevo intento</button>';
+          h += '<button class="btn btn-peq btn-rojo" data-acc="borrar" data-u="' + esc(u.usuario) + '">🗑️</button>';
+        }
+        h += '</td></tr>';
+      });
+      h += '</tbody></table></div>';
+      $('#modal-cuerpo').innerHTML = h;
+
+      $('#form-alta').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var lineas = $('#alta-lista').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+        if (!lineas.length) { aviso('Escribe al menos un tripulante'); return; }
+        var lista = lineas.map(function (l) {
+          var t = l.split(';');
+          return { usuario: (t[0] || '').trim(), nombre: (t[1] || t[0] || '').trim(), clave: (t[2] || '').trim() || claveAleatoria() };
+        });
+        api('adminCrear', { usuarios: lista }).then(function (r) {
+          var creados = lista.filter(function (x) { return r.creados.indexOf(x.usuario.toLowerCase()) >= 0; });
+          var txt = creados.length ? 'Creados (cópialo y repártelo; las contraseñas no se vuelven a mostrar):\n\n' + creados.map(function (x) { return x.usuario.toLowerCase() + '\t' + x.clave + '\t' + x.nombre; }).join('\n') : '';
+          if (r.errores.length) txt += (txt ? '\n\n' : '') + 'Errores:\n' + r.errores.join('\n');
+          var cont = '<pre class="creados">' + esc(txt) + '</pre><button class="btn" id="btn-recargar">Actualizar lista</button>';
+          $('#alta-res').innerHTML = cont;
+          $('#btn-recargar').addEventListener('click', abrirAdmin);
+        }).catch(function (err) { aviso(err.message, true); });
+      });
+
+      $('#modal-cuerpo').querySelectorAll('[data-acc]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var u = b.getAttribute('data-u'), acc = b.getAttribute('data-acc');
+          if (acc === 'clave') {
+            var nueva = prompt('Nueva contraseña para ' + u + ' (mínimo 4 caracteres):', claveAleatoria());
+            if (!nueva) return;
+            api('adminClave', { usuario: u, clave: nueva }).then(function () { aviso('Contraseña de ' + u + ' cambiada a: ' + nueva); }).catch(function (err) { aviso(err.message, true); });
+          } else if (acc === 'intento') {
+            if (!confirm('¿Habilitar un nuevo intento para ' + u + '? Su progreso actual se borrará (las partidas terminadas quedan en el historial).')) return;
+            api('adminIntento', { usuario: u }).then(function (r) { aviso(u + ' empieza el intento ' + r.intento); abrirAdmin(); }).catch(function (err) { aviso(err.message, true); });
+          } else if (acc === 'borrar') {
+            if (!confirm('¿Borrar definitivamente al usuario ' + u + '?')) return;
+            api('adminBorrar', { usuario: u }).then(function () { aviso(u + ' borrado'); abrirAdmin(); }).catch(function (err) { aviso(err.message, true); });
+          }
+        });
+      });
+    }).catch(function (err) { $('#modal-cuerpo').innerHTML = '<h2>Panel del capitán</h2><p class="error">' + esc(err.message) + '</p>'; });
+  }
+
+  // -------------------------------------------------------------------------
+  // Arranque
+  // -------------------------------------------------------------------------
+  function arrancar() {
+    if (!window.MOCK_API && !(window.CONFIG && window.CONFIG.API_URL)) {
+      mostrarLogin();
+      $('#login-error').textContent = 'El juego aún no está conectado al servidor. Profe: pega la URL de Apps Script en js/config.js.';
+      return;
+    }
+    if (!S.token) { mostrarLogin(); return; }
+    api('estado').then(function (res) { entrar(res.estado); }).catch(function () { cerrarSesionLocal(); });
+  }
+  arrancar();
+})();
