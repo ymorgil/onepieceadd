@@ -61,25 +61,25 @@ window.ARCOS = [
   "id": 8,
   "isla": "Wano",
   "lore": "País cerrado del Nuevo Mundo, rodeado de cascadas gigantes y tierra de samuráis.",
-  "tema": "Funciones y menús",
-  "descripcion": "Quien lleva el timón necesita un buen panel de mando. Construirás un menú de administración con funciones.",
-  "fichero": "timonel.sh"
+  "tema": "Altas automáticas desde documentos",
+  "descripcion": "Nivel de ciclo superior. Wano solo deja entrar a quien está en su lista: automatizarás la creación de usuarios y carpetas a partir de los documentos de /mnt/usuarios.",
+  "fichero": "automatizar.sh"
  },
  {
   "id": 9,
   "isla": "Thriller Bark",
   "lore": "Un barco tan grande que parece una isla, siempre envuelto en niebla, lleno de zombis y sombras robadas.",
-  "tema": "Procesos, señales y cron",
-  "descripcion": "De noche aparecen los espíritus… y los procesos que se cuelgan. Montarás una guardia nocturna que vigila un servicio.",
-  "fichero": "guardia_nocturna.sh"
+  "tema": "Bajas de usuarios: IFS, globbing y logs",
+  "descripcion": "Nivel de ciclo superior. En esta isla las sombras desaparecen… y los usuarios también. Darás de baja usuarios desde un fichero guardando antes sus archivos, y cazarás los fallos del script original.",
+  "fichero": "bajas.sh"
  },
  {
   "id": 10,
   "isla": "Laugh Tale",
   "lore": "La última isla de la Grand Line. Solo una tripulación ha llegado hasta ella: la de Gol D. Roger, que dejó allí su gran tesoro.",
-  "tema": "El gran script: getopts, arrays y CSV",
-  "descripcion": "¡La última isla! Aquí se esconde el tesoro. Usarás todo lo aprendido en un gestor de altas y bajas masivas desde un CSV.",
-  "fichero": "gestor_tripulacion.sh"
+  "tema": "El gran script: file, MIME, awk y logs",
+  "descripcion": "Nivel de ciclo superior. ¡La última isla! El tesoro son imágenes: mantendrás los repositorios del servidor, detectando el formato real de cada fichero, y depurarás los fallos del script original.",
+  "fichero": "mantenimiento_imagenes.sh"
  }
 ];
 window.RETOS = [
@@ -863,360 +863,348 @@ window.RETOS = [
   "id": 71,
   "arco": 8,
   "tipo": "opcion",
-  "titulo": "Llamar a una función",
-  "enunciado": "¿Cuál es la forma correcta de llamar a la función <code>registrar</code> con un mensaje?",
-  "codigo": "registrar() {\n    local MENSAJE=\"$1\"\n    echo \"$(date '+%F %T') $MENSAJE\" >> \"$LOG\"\n}",
+  "titulo": "El listado fantasma",
+  "enunciado": "<code>/mnt/usuarios</code> está vacío y <b>no</b> se ha activado <code>nullglob</code>. ¿Qué muestra este código?",
+  "codigo": "documentos=(/mnt/usuarios/*)\necho \"${#documentos[@]} -> ${documentos[0]}\"",
   "opciones": [
-   "registrar(\"Inicio\")",
-   "registrar \"Inicio\"",
-   "call registrar \"Inicio\"",
-   "$registrar \"Inicio\""
+   "0 -> ",
+   "1 -> /mnt/usuarios/*",
+   "Un error: no existe el fichero",
+   "0 -> /mnt/usuarios"
   ]
  },
  {
   "id": 72,
   "arco": 8,
-  "tipo": "opcion",
-  "titulo": "Variables locales",
-  "enunciado": "¿Qué significa <code>local</code>?",
-  "codigo": "registrar() {\n    local MENSAJE=\"$1\"\n}",
-  "opciones": [
-   "Que la variable es de solo lectura",
-   "Que la variable solo existe dentro de la función",
-   "Que se guarda en un fichero local",
-   "Que es una variable de entorno"
-  ]
+  "tipo": "texto",
+  "titulo": "¿Cuántos documentos?",
+  "enunciado": "Completa la condición para que muestre «Listado vacío» cuando el array no tiene elementos.",
+  "codigo": "shopt -s nullglob\ndocumentos=(\"$DIR\"/*)\nif [ ___ -eq 0 ]; then\n    echo \"Listado vacío\"\nfi"
  },
  {
   "id": 73,
   "arco": 8,
-  "tipo": "opcion",
-  "titulo": "Código de salida",
-  "enunciado": "¿Qué contiene <code>$?</code>?",
-  "codigo": "usuario_existe() {\n    id \"$1\" &>/dev/null\n    return $?\n}",
-  "opciones": [
-   "El número de argumentos",
-   "El código de salida del último comando ejecutado",
-   "El PID del último proceso",
-   "La última línea leída"
-  ]
+  "tipo": "texto",
+  "titulo": "Punto y aparte",
+  "enunciado": "Escribe exactamente lo que muestra este código.",
+  "codigo": "f=\"/mnt/usuarios/informe.final.txt\"\nu=$(basename \"$f\")\necho \"${u%.*} ${u%%.*}\""
  },
  {
   "id": 74,
   "arco": 8,
-  "tipo": "texto",
-  "titulo": "Parámetros de la función",
-  "enunciado": "Dentro de la función, ¿cómo se accede al primer argumento que recibe?",
-  "codigo": "usuario_existe() {\n    id \"___\" &>/dev/null\n}\nusuario_existe \"ana\""
+  "tipo": "opcion",
+  "titulo": "La última línea",
+  "enunciado": "El documento no termina en salto de línea. ¿Para qué sirve <code>|| [ -n \"$carpeta\" ]</code>?",
+  "codigo": "while IFS= read -r carpeta || [ -n \"$carpeta\" ]; do\n    mkdir -p \"$home/$carpeta\"\ndone < \"$doc\"",
+  "opciones": [
+   "Para saltarse las líneas vacías",
+   "Para procesar también la última línea: read la lee pero devuelve error al no encontrar el salto de línea",
+   "Para repetir la última línea",
+   "Para que el bucle no termine nunca"
+  ]
  },
  {
   "id": 75,
   "arco": 8,
-  "tipo": "opcion",
-  "titulo": "Salir del bucle infinito",
-  "enunciado": "El menú está dentro de <code>while true</code>. ¿Cómo termina el script?",
-  "codigo": "while true; do\n    mostrar_menu\n    read -p \"Elige una opción: \" OPCION\n    case $OPCION in\n        4) registrar \"Fin de sesión\"; exit 0 ;;\n    esac\ndone",
-  "opciones": [
-   "Nunca termina",
-   "Cuando el usuario elige 4, exit 0 termina el script",
-   "Tras 4 vueltas",
-   "Cuando la función registrar falla"
-  ]
+  "tipo": "texto",
+  "titulo": "Carpetas vacías fuera",
+  "enunciado": "El documento <code>doc</code> tiene este contenido (la última línea sin salto). ¿Qué número muestra?",
+  "codigo": "printf 'fotos\\napuntes\\n\\nproyectos' > doc\nn=0\nwhile IFS= read -r l || [ -n \"$l\" ]; do\n    [ -z \"$l\" ] && continue\n    n=$((n + 1))\ndone < doc\necho $n"
  },
  {
   "id": 76,
   "arco": 8,
   "tipo": "opcion",
-  "titulo": "Opción comodín",
-  "enunciado": "¿Cuándo se ejecuta la rama <code>*)</code>?",
-  "codigo": "case $OPCION in\n    1) who ;;\n    2) df -h / ;;\n    *) echo \"Opción no válida\" ;;\nesac",
+  "titulo": "Documentos de Windows",
+  "enunciado": "¿Por qué el script hace <code>carpeta=${carpeta%$'\\r'}</code>?",
+  "codigo": "while IFS= read -r carpeta || [ -n \"$carpeta\" ]; do\n    carpeta=${carpeta%$'\\r'}\n    mkdir -p \"$home/$carpeta\"\ndone < \"$doc\"",
   "opciones": [
-   "Siempre",
-   "Cuando OPCION vale un asterisco",
-   "Cuando OPCION no coincide con ninguna rama anterior",
-   "Nunca"
+   "Para quitar los espacios del principio",
+   "Porque los ficheros de Windows acaban cada línea en \\r\\n y se crearían carpetas con un \\r invisible al final",
+   "Para pasar el nombre a minúsculas",
+   "Para quitar la extensión .txt"
   ]
  },
  {
   "id": 77,
   "arco": 8,
-  "tipo": "opcion",
-  "titulo": "Formato de fecha",
-  "enunciado": "¿Qué formato produce <code>date '+%F'</code>?",
-  "codigo": "echo \"$(date '+%F %T') [$USER] $MENSAJE\" >> \"$LOG\"",
-  "opciones": [
-   "14/12/2026",
-   "2026-12-14",
-   "Dec 14 2026",
-   "14-Dic"
-  ]
+  "tipo": "texto",
+  "titulo": "Su casa de verdad",
+  "enunciado": "Completa el número de campo para obtener el directorio personal del usuario.",
+  "codigo": "home=$(getent passwd \"$usuario\" | cut -d: -f___)"
  },
  {
   "id": 78,
   "arco": 8,
-  "tipo": "texto",
-  "titulo": "Saludo pirata",
-  "enunciado": "Escribe exactamente lo que muestra este código.",
-  "codigo": "saludar() {\n    echo \"Hola, $1 y $2\"\n}\nsaludar Ana Luis Pepe"
+  "tipo": "opcion",
+  "titulo": "Bucle con trampa",
+  "enunciado": "Un compañero escribió el bucle así. ¿Qué falla si un documento se llama <code>ana lopez</code>?",
+  "codigo": "for doc in $(ls /mnt/usuarios); do\n    useradd -m \"$doc\"\ndone",
+  "opciones": [
+   "Nada, funciona igual",
+   "El nombre se parte por el espacio: se intenta crear «ana» y «lopez» por separado",
+   "ls no lista ficheros con espacios",
+   "useradd ignora los espacios"
+  ]
  },
  {
   "id": 79,
   "arco": 8,
-  "tipo": "texto",
-  "titulo": "Devolver un valor",
-  "enunciado": "¿Qué número muestra el último echo?",
-  "codigo": "doble() {\n    echo $(( $1 * 2 ))\n}\nR=$(doble 21)\necho \"$R\""
+  "tipo": "opcion",
+  "titulo": "Dueño y grupo",
+  "enunciado": "¿Qué hace exactamente <code>chown -R \"$usuario:\" \"$home\"</code>?",
+  "codigo": "useradd -m -s /bin/bash ana\nmkdir -p /home/ana/proyectos      # creada por root\nchown -R \"ana:\" /home/ana",
+  "opciones": [
+   "Cambia solo el dueño a ana y deja el grupo como estaba",
+   "Cambia el dueño a ana y el grupo al grupo principal de ana, en todo el árbol",
+   "Da error porque falta el grupo",
+   "Cambia los permisos a 755"
+  ]
  },
  {
   "id": 80,
   "arco": 8,
-  "tipo": "texto",
-  "titulo": "Fin de rama",
-  "enunciado": "¿Qué se escribe al final de cada rama de un case?",
-  "codigo": "case $OPCION in\n    1) who ___\n    2) df -h / ;;\nesac"
+  "tipo": "opcion",
+  "titulo": "Saltar al siguiente",
+  "enunciado": "El usuario ya existe. ¿Qué pasa con su documento?",
+  "codigo": "for doc in \"${documentos[@]}\"; do\n    usuario=$(basename \"$doc\")\n    if id \"$usuario\" &>/dev/null; then\n        echo \"$usuario ya existía\" >> \"$LOG\"\n        continue\n    fi\n    # ... crear usuario y carpetas ...\n    rm -f -- \"$doc\"\ndone",
+  "opciones": [
+   "Se borra igualmente",
+   "Se salta el resto de la vuelta: el documento no se borra y se pasa al siguiente",
+   "Termina el bucle entero",
+   "Se vuelve a intentar crear el usuario"
+  ]
  },
  {
   "id": 81,
   "arco": 9,
-  "tipo": "opcion",
-  "titulo": "Mi propio número",
-  "enunciado": "¿Qué valor guarda <code>$$</code>?",
-  "codigo": "echo $$ > \"$PIDFILE\"",
-  "opciones": [
-   "El número de parámetros",
-   "El PID (identificador de proceso) del propio script",
-   "El código de salida",
-   "El UID del usuario"
-  ]
+  "tipo": "texto",
+  "titulo": "La redirección escondida",
+  "enunciado": "Escribe exactamente la línea que queda escrita en <code>err.log</code> (empieza vacío).",
+  "codigo": "fecha=\"2026-12-14\"\necho \"$fecha\" >> err.log \"ana\" \"Ana\" \"Ruiz Gil\" \"No encontrado\""
  },
  {
   "id": 82,
   "arco": 9,
   "tipo": "opcion",
-  "titulo": "Capturar señales",
-  "enunciado": "¿Qué hace <code>trap</code> en este script?",
-  "codigo": "trap limpiar SIGINT SIGTERM",
+  "titulo": "Un hogar vacío",
+  "enunciado": "<code>/home/ana</code> está vacío y no hay <code>nullglob</code>. ¿Qué pasa con este mv del script original?",
+  "codigo": "mkdir -p /home/proyecto/ana\nmv /home/ana/* /home/proyecto/ana/",
   "opciones": [
-   "Bloquea el teclado",
-   "Ejecuta la función limpiar cuando el script recibe SIGINT (Ctrl+C) o SIGTERM",
-   "Envía una señal a otro proceso",
-   "Reinicia el script"
+   "No hace nada y no dice nada",
+   "Da error: no encuentra un fichero llamado literalmente «/home/ana/*»",
+   "Mueve la carpeta /home/ana entera",
+   "Borra /home/proyecto/ana"
   ]
  },
  {
   "id": 83,
   "arco": 9,
   "tipo": "opcion",
-  "titulo": "El golpe definitivo",
-  "enunciado": "¿Qué diferencia hay entre <code>kill PID</code> y <code>kill -9 PID</code>?",
-  "codigo": "kill 4321\nkill -9 4321",
+  "titulo": "Secretos ocultos",
+  "enunciado": "¿Qué ficheros de <code>/home/ana</code> NO mueve <code>mv /home/ana/* destino/</code>?",
+  "codigo": "$ ls -A /home/ana\n.bashrc  .ssh  apuntes  notas.txt",
   "opciones": [
-   "Ninguna",
-   "kill envía SIGTERM (se puede capturar); kill -9 envía SIGKILL, que no se puede capturar ni ignorar",
-   "kill -9 mata 9 procesos",
-   "kill -9 solo pausa el proceso"
+   "Ninguno, los mueve todos",
+   "Los ocultos (.bashrc y .ssh): el * no incluye nombres que empiezan por punto",
+   "Solo las carpetas",
+   "notas.txt"
   ]
  },
  {
   "id": 84,
   "arco": 9,
-  "tipo": "opcion",
-  "titulo": "Guardia programada",
-  "enunciado": "¿Cuándo se ejecuta esta línea de crontab?",
-  "codigo": "0 22 * * * /usr/local/bin/guardia_nocturna.sh",
-  "opciones": [
-   "Cada 22 minutos",
-   "Todos los días a las 22:00",
-   "El día 22 de cada mes",
-   "A las 00:22 todos los días"
-  ]
+  "tipo": "texto",
+  "titulo": "Contar la nada",
+  "enunciado": "Escribe el número que muestra. (Así contaba los archivos el script original cuando no había ninguno.)",
+  "codigo": "archivos_movidos=$(ls /home/proyecto/ana)    # carpeta vacía\necho \"$archivos_movidos\" | wc -l"
  },
  {
   "id": 85,
   "arco": 9,
-  "tipo": "texto",
-  "titulo": "Cada cuarto de hora",
-  "enunciado": "Completa el primer campo para que la tarea se ejecute cada 15 minutos.",
-  "codigo": "___ * * * * /usr/local/bin/revisa_barco.sh"
+  "tipo": "opcion",
+  "titulo": "Campos de más",
+  "enunciado": "Una línea del fichero de bajas tiene un campo de más. ¿Qué vale <code>login</code>?",
+  "codigo": "linea=\"Ana:Ruiz:Gil:ana:2DAW\"\nIFS=':' read -r nombre apellido1 apellido2 login <<< \"$linea\"\necho \"$login\"",
+  "opciones": [
+   "ana",
+   "ana:2DAW",
+   "2DAW",
+   "Vacío"
+  ]
  },
  {
   "id": 86,
   "arco": 9,
   "tipo": "opcion",
-  "titulo": "En segundo plano",
-  "enunciado": "¿Qué consigue el <code>&amp;</code> al final de un comando?",
-  "codigo": "./guardia_nocturna.sh &",
+  "titulo": "El usuario que nunca debe morir",
+  "enunciado": "¿Por qué el script corregido comprueba el UID antes de borrar?",
+  "codigo": "uid=$(id -u \"$login\" 2>/dev/null)\nif [ \"$uid\" -lt 1000 ]; then\n    echo \"$login es un usuario del sistema: no se borra\" >> \"$LOGERR\"\n    continue\nfi",
   "opciones": [
-   "Lo ejecuta como root",
-   "Lo lanza en segundo plano y devuelve la terminal al usuario",
-   "Lo ejecuta dos veces",
-   "Lo programa para mañana"
+   "Porque userdel no funciona con UID menores de 1000",
+   "Porque si el fichero trae «root» o una cuenta de servicio, el script original la borraría y rompería el sistema",
+   "Para que sea más rápido",
+   "Porque los UID menores de 1000 son de alumnos"
   ]
  },
  {
   "id": 87,
   "arco": 9,
-  "tipo": "opcion",
-  "titulo": "Buscar al faro",
-  "enunciado": "¿Qué hace <code>pgrep -x faro</code>?",
-  "codigo": "if ! pgrep -x \"$SERVICIO\" >/dev/null; then\n    systemctl restart \"$SERVICIO\"\nfi",
-  "opciones": [
-   "Mata el proceso faro",
-   "Busca procesos cuyo nombre sea exactamente «faro» y devuelve éxito si hay alguno",
-   "Instala el servicio faro",
-   "Muestra el log de faro"
-  ]
+  "tipo": "texto",
+  "titulo": "Desplazar parámetros",
+  "enunciado": "Completa el número para que, tras la instrucción, <code>\"$@\"</code> contenga solo los archivos.",
+  "codigo": "registrar_baja() {          # $1=login  $2=carpeta  $3...=archivos\n    local login=$1 carpeta=$2\n    shift ___\n    echo \"Total de archivos: $#\"\n}"
  },
  {
   "id": 88,
   "arco": 9,
   "tipo": "texto",
-  "titulo": "Vigía en tiempo real",
-  "enunciado": "¿Qué comando muestra los procesos y el consumo de CPU y memoria actualizándose en tiempo real?",
-  "codigo": "$ ___"
+  "titulo": "Solo el nombre",
+  "enunciado": "Escribe exactamente lo que muestra este código.",
+  "codigo": "archivos=(/home/ana/notas.txt /home/ana/fotos /home/ana/.bashrc)\necho \"${archivos[@]##*/}\""
  },
  {
   "id": 89,
   "arco": 9,
   "tipo": "opcion",
-  "titulo": "¿Sigue vivo?",
-  "enunciado": "¿Qué hace <code>kill -0 PID</code>?",
-  "codigo": "if [ -f \"$PIDFILE\" ] && kill -0 \"$(cat \"$PIDFILE\")\" 2>/dev/null; then\n    echo \"Ya hay una guardia en marcha\"\nfi",
+  "titulo": "Un solo bloque",
+  "enunciado": "¿Qué ventaja tiene escribir el log así?",
+  "codigo": "{\n    echo \"$fecha_hora - Usuario: $login, Carpeta: $carpeta\"\n    echo \"Archivos movidos:\"\n    printf '  %s\\n' \"$@\"\n    echo \"Total de archivos: $#\"\n} >> \"$LOG\"",
   "opciones": [
-   "Mata el proceso sin avisar",
-   "Comprueba si el proceso existe sin enviarle ninguna señal real",
-   "Pausa el proceso",
-   "Reinicia el proceso"
+   "Ninguna, es lo mismo que nada",
+   "Agrupa varias órdenes y redirige su salida de una vez: el fichero se abre una sola vez y no se repite >> en cada línea",
+   "Ejecuta las órdenes en paralelo",
+   "Crea un subshell que borra las variables"
   ]
  },
  {
   "id": 90,
   "arco": 9,
   "tipo": "opcion",
-  "titulo": "Que no se apague",
-  "enunciado": "¿Para qué sirve <code>nohup</code>?",
-  "codigo": "nohup ./guardia_nocturna.sh &",
+  "titulo": "Usuario conectado",
+  "enunciado": "¿Para qué está <code>pkill -KILL -u \"$login\"</code> antes de <code>userdel -r</code>?",
+  "codigo": "pkill -KILL -u \"$login\" 2>/dev/null\nuserdel -r \"$login\"",
   "opciones": [
-   "Para que el proceso use menos CPU",
-   "Para que el proceso siga ejecutándose aunque se cierre la sesión",
-   "Para que no escriba en el log",
-   "Para ejecutarlo sin permisos"
+   "Para cerrar la sesión de root",
+   "Porque userdel se niega a borrar un usuario que tiene procesos en marcha",
+   "Para borrar sus ficheros",
+   "Para enviarle un aviso"
   ]
  },
  {
   "id": 91,
   "arco": 10,
-  "tipo": "opcion",
-  "titulo": "Saltar la cabecera",
-  "enunciado": "¿Qué hace <code>tail -n +2</code>?",
-  "codigo": "done < <(tail -n +2 \"$CSV\")",
-  "opciones": [
-   "Muestra las 2 últimas líneas",
-   "Muestra el fichero desde la línea 2, saltándose la cabecera",
-   "Muestra 2 líneas sí y una no",
-   "Añade 2 líneas al final"
-  ]
+  "tipo": "texto",
+  "titulo": "Leer a file",
+  "enunciado": "Escribe exactamente lo que muestra este código (así sacaba el formato el script original).",
+  "codigo": "linea=\"Dibujo/gato.png: image/png; charset=binary\"\nformato=$(echo \"$linea\" | awk -F '/' '{print $3}')\necho \"${formato%%;*}\""
  },
  {
   "id": 92,
   "arco": 10,
   "tipo": "opcion",
-  "titulo": "Opciones con valor",
-  "enunciado": "En <code>getopts \"f:sh\"</code>, ¿qué indican los dos puntos después de la f?",
-  "codigo": "while getopts \"f:sh\" OPT; do",
+  "titulo": "Una carpeta más",
+  "enunciado": "Ahora el fichero está en <code>Server/Dibujo/gato.png</code>. ¿Qué muestra el mismo código?",
+  "codigo": "linea=\"Server/Dibujo/gato.png: image/png; charset=binary\"\nformato=$(echo \"$linea\" | awk -F '/' '{print $3}')\necho \"${formato%%;*}\"",
   "opciones": [
-   "Que -f es obligatoria",
-   "Que la opción -f necesita un valor (el nombre del fichero)",
-   "Que -f y -s van juntas",
-   "Que es la última opción"
+   "png",
+   "gato.png: image",
+   "Dibujo",
+   "image/png"
   ]
  },
  {
   "id": 93,
   "arco": 10,
-  "tipo": "texto",
-  "titulo": "El valor de la opción",
-  "enunciado": "¿En qué variable deja getopts el valor que acompaña a la opción -f?",
-  "codigo": "case $OPT in\n    f) CSV=\"$___\" ;;\nesac"
+  "tipo": "opcion",
+  "titulo": "Solo el tipo",
+  "enunciado": "¿Qué muestra <code>file -b --mime-type Dibujo/gato.png</code> si es un PNG de verdad?",
+  "codigo": "mime=$(file -b --mime-type \"Dibujo/gato.png\")\necho \"$mime\"",
+  "opciones": [
+   "Dibujo/gato.png: PNG image data",
+   "image/png",
+   "png",
+   "image/png; charset=binary"
+  ]
  },
  {
   "id": 94,
   "arco": 10,
   "tipo": "opcion",
-  "titulo": "Contar el botín",
-  "enunciado": "¿Qué devuelve <code>${#ALTAS[@]}</code>?",
-  "codigo": "echo \"Altas (${#ALTAS[@]}): ${ALTAS[*]:-ninguna}\"",
+  "titulo": "La foto que cambió de nombre",
+  "enunciado": "En el script ORIGINAL, ¿qué le pasa a <code>foto.jpg</code>, que es un JPEG correcto?",
+  "codigo": "formato=$(file -i \"$archivo\" | awk -F '/' '{print $3}')\nextension=\"${formato%%;*}\"           # file dice: image/jpeg\nif echo \"$extension\" | grep -qE 'gif|png|jpg|jpeg'; then\n    extension_actual=\"${archivo##*.}\"\n    if [ \"$extension_actual\" != \"$extension\" ]; then\n        mv \"$archivo\" \"${archivo%.*}.$extension\"\n    fi\nfi",
   "opciones": [
-   "El primer elemento del array",
-   "El número de elementos del array",
-   "La longitud del primer elemento",
-   "El último índice"
+   "Nada, es válida",
+   "Se renombra a foto.jpeg, porque file la llama jpeg y no coincide con jpg",
+   "Se borra",
+   "Se renombra a foto.jpg.jpeg"
   ]
  },
  {
   "id": 95,
   "arco": 10,
   "tipo": "texto",
-  "titulo": "Añadir al array",
-  "enunciado": "Completa el operador que añade un elemento al final del array ALTAS.",
-  "codigo": "declare -a ALTAS=()\nALTAS___(\"$LOGIN\")"
+  "titulo": "Quitar el prefijo",
+  "enunciado": "Completa la expansión para que <code>tipo</code> valga <code>png</code>.",
+  "codigo": "mime=\"image/png\"\ntipo=${mime___image/}\necho \"$tipo\""
  },
  {
   "id": 96,
   "arco": 10,
-  "tipo": "opcion",
-  "titulo": "Modo estricto",
-  "enunciado": "¿Qué hace <code>set -e</code>?",
-  "codigo": "set -euo pipefail",
-  "opciones": [
-   "Muestra cada comando antes de ejecutarlo",
-   "Hace que el script termine en cuanto un comando falle",
-   "Exporta todas las variables",
-   "Activa el modo edición"
-  ]
+  "tipo": "texto",
+  "titulo": "¿Cuántos borró ana?",
+  "enunciado": "Escribe el número que muestra el método del script original.",
+  "codigo": "$ cat descartados.log\nana;alumnos;14.12.2026;Dibujo;notas.txt\nmariana;alumnos;14.12.2026;Dibujo;cuento.doc\nana;alumnos;15.12.2026;Imágenes;banana.pdf\nluis;alumnos;15.12.2026;Imágenes;ana.odt\n$ grep -c \"ana\" descartados.log"
  },
  {
   "id": 97,
   "arco": 10,
-  "tipo": "texto",
-  "titulo": "Limpiar el login",
-  "enunciado": "Escribe exactamente lo que muestra este comando.",
-  "codigo": "echo \"Mar Lopez\" | tr 'A-Z' 'a-z' | sed 's/ //g'"
+  "tipo": "opcion",
+  "titulo": "Contar bien",
+  "enunciado": "¿Qué orden cuenta solo los ficheros cuyo PROPIETARIO (campo 1) es exactamente el alumno?",
+  "codigo": "# formato: propietario;grupo;dd.mm.aaaa;repositorio;fichero\nalumno=\"ana\"",
+  "opciones": [
+   "grep -c \"$alumno\" descartados.log",
+   "awk -F';' -v a=\"$alumno\" '$1 == a' descartados.log | wc -l",
+   "grep -c \";$alumno;\" descartados.log",
+   "wc -l descartados.log"
+  ]
  },
  {
   "id": 98,
   "arco": 10,
   "tipo": "opcion",
-  "titulo": "La g de sed",
-  "enunciado": "¿Qué significa la <code>g</code> final en <code>sed 's/ //g'</code>?",
-  "codigo": "sed 's/ //g'",
+  "titulo": "El cd que falla",
+  "enunciado": "En el original, ¿qué pasa si no existe la carpeta Server?",
+  "codigo": "cd Server\nfor repo in \"${repositorios[@]}\"; do\n    mantener_repositorio \"$repo\"     # borra lo que no es imagen\ndone",
   "opciones": [
-   "Que no distinga mayúsculas",
-   "Que sustituya todas las apariciones de cada línea, no solo la primera",
-   "Que guarde el resultado en el fichero",
-   "Que use expresiones regulares extendidas"
+   "El script se detiene",
+   "cd da error pero el script sigue en la carpeta actual, y si allí hay carpetas con esos nombres borra ficheros que no tocaba",
+   "bash crea la carpeta Server",
+   "No pasa nada porque los repositorios no existen"
   ]
  },
  {
   "id": 99,
   "arco": 10,
-  "tipo": "opcion",
-  "titulo": "Todos los argumentos",
-  "enunciado": "En la función ejecutar, ¿qué es <code>\"$@\"</code>?",
-  "codigo": "ejecutar() {\n    if [ \"$SIMULAR\" -eq 1 ]; then\n        echo \"[SIMULACIÓN] $*\"\n    else\n        \"$@\"\n    fi\n}\nejecutar useradd -m -c \"Ana Ruiz\" ana",
-  "opciones": [
-   "Solo el primer argumento",
-   "Todos los argumentos, cada uno respetado por separado (aunque tenga espacios)",
-   "El número de argumentos",
-   "El nombre de la función"
-  ]
+  "tipo": "texto",
+  "titulo": "Mayúsculas fuera",
+  "enunciado": "Escribe exactamente lo que muestra este código.",
+  "codigo": "archivo=\"Fotografía/PLAYA.PNG\"\next=${archivo##*.}\necho \"${ext,,} ${archivo%.*}.png\""
  },
  {
   "id": 100,
   "arco": 10,
-  "tipo": "texto",
+  "tipo": "opcion",
   "titulo": "¡El tesoro final!",
-  "enunciado": "SIMULAR vale 1. Escribe exactamente la línea que muestra esta llamada.",
-  "codigo": "ejecutar() {\n    if [ \"$SIMULAR\" -eq 1 ]; then\n        echo \"[SIMULACIÓN] $*\"\n    else\n        \"$@\"\n    fi\n}\nejecutar useradd -m ana"
+  "enunciado": "Ya existe <code>gato.png</code> y vas a renombrar <code>gato.gif</code> (que en realidad es PNG). ¿Qué hace <code>mv -n</code>?",
+  "codigo": "mv -n -- \"Dibujo/gato.gif\" \"Dibujo/gato.png\"",
+  "opciones": [
+   "Sobrescribe gato.png sin preguntar",
+   "No hace nada: -n impide sobrescribir un fichero que ya existe",
+   "Pregunta al usuario",
+   "Crea gato.png.1"
+  ]
  }
 ];
