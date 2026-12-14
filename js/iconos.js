@@ -41,15 +41,18 @@
   var T = 'stroke="#111" stroke-width="2.2" stroke-linejoin="round"';
   function figura(piel, ropa, extra, opc) {
     opc = opc || {};
-    var h = '<ellipse cx="50" cy="94" rx="21" ry="4" fill="rgba(0,0,0,.2)"/>';
+    var h = '<ellipse cx="50" cy="94" rx="21" ry="4" fill="rgba(0,0,0,.2)"/>' + (opc.detras || '');
     if (opc.capa) h += '<path d="M30,66 L18,92 L82,92 L70,66Z" fill="' + opc.capa + '" ' + T + '/>';
     h += '<rect x="36" y="65" width="28" height="26" rx="6" fill="' + ropa + '" ' + T + '/>';
     h += '<path d="M44,65 l6,9 l6,-9" fill="' + piel + '" ' + T + '/>';
     h += '<rect x="29" y="67" width="9" height="17" rx="4.5" fill="' + ropa + '" ' + T + '/><rect x="62" y="67" width="9" height="17" rx="4.5" fill="' + ropa + '" ' + T + '/>';
     h += '<circle cx="33.5" cy="86" r="4" fill="' + piel + '" ' + T + '/><circle cx="66.5" cy="86" r="4" fill="' + piel + '" ' + T + '/>';
     h += '<path d="M24,44 C24,24 76,24 76,44 L76,52 C76,66 64,72 50,72 C36,72 24,66 24,52Z" fill="' + piel + '" ' + T + '/>';
+    h += opc.cara || '';
     // ojos decididos con cejas inclinadas
-    h += '<path d="M33,43 l11,3 M67,43 l-11,3" stroke="#111" stroke-width="3" stroke-linecap="round"/>';
+    h += opc.cejas === 'suaves' ? '<path d="M33,42 q5,-3 10,0 M57,42 q5,-3 10,0" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>'
+                                : '<path d="M33,43 l11,3 M67,43 l-11,3" stroke="#111" stroke-width="3" stroke-linecap="round"/>';
+    if (opc.pestanas) h += '<path d="M34,47 l-3,-2 M66,47 l3,-2" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>';
     h += '<ellipse cx="39" cy="51" rx="4.2" ry="5" fill="#fff" stroke="#111" stroke-width="1.6"/><ellipse cx="61" cy="51" rx="4.2" ry="5" fill="#fff" stroke="#111" stroke-width="1.6"/>';
     h += '<circle cx="40" cy="52" r="2.4" fill="#111"/><circle cx="60" cy="52" r="2.4" fill="#111"/>';
     // sonrisa grande con dientes
@@ -93,6 +96,66 @@
         '<rect x="64" y="76" width="20" height="14" rx="3" fill="#8a2c22" stroke="#111" stroke-width="1.8"/><path d="M74,79 v8 M70,83 h8" stroke="#fff" stroke-width="2.5"/>', { capa: '#2e8b57' });
     }
   ];
+
+  // ---------- Avatar fijo de cada usuario ----------
+  // Se elige a partir del nombre de usuario, así cada pirata tiene siempre el mismo.
+  function hash(t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  var PELO = ['#1b1b1f', '#5a3216', '#c8641e', '#e8c547', '#2c6fb3', '#c0392b', '#7d3c98', '#e6e6e6'];
+  var ROPA = ['#c0392b', '#27ae60', '#f39c12', '#2c6fb3', '#8e44ad', '#16a085', '#d35400', '#34495e'];
+  var MANCHA = ['#2b2b33', '#c0392b', '#f0b93a', '#2c6fb3'];
+
+  function tocado(n, col) {          // gorro o accesorio de cabeza (o nada)
+    switch (n % 5) {
+      case 0: return '<path d="M22,38 C22,16 78,16 78,38 C66,30 34,30 22,38Z" fill="' + col + '" ' + T + '/><path d="M76,34 q10,2 12,12 q-8,-3 -13,-6z" fill="' + col + '" ' + T + '/>';   // pañuelo
+      case 1: return '<path d="M16,30 C26,8 74,8 84,30 C68,23 32,23 16,30Z" fill="#2b2b33" ' + T + '/><path d="M44,17 l6,-4 l6,4 l-6,4z" fill="#f4ead2"/>';  // tricornio
+      case 2: return '<path d="M26,46 h48" stroke="#111" stroke-width="1.6"/><ellipse cx="61" cy="51" rx="7" ry="6.5" fill="#111"/>';                       // parche
+      case 3: return '<path d="M20,34 C20,12 80,12 80,34" fill="none" stroke="' + col + '" stroke-width="5"/>';                                               // diadema
+      default: return '';
+    }
+  }
+  function pendientes(col) { return '<circle cx="24" cy="60" r="2.8" fill="' + col + '" stroke="#111" stroke-width="1.2"/><circle cx="76" cy="60" r="2.8" fill="' + col + '" stroke="#111" stroke-width="1.2"/>'; }
+
+  function chico(h) {
+    var pelo = PELO[h % 8], ropa = ROPA[(h >> 3) % 8];
+    var mechones = '<path d="M22,44 L20,24 L30,30 L34,14 L44,24 L52,10 L58,24 L68,14 L70,30 L80,24 L78,44 C70,30 30,30 22,44Z" fill="' + pelo + '" ' + T + '/>';
+    return figura(PIEL[(h >> 6) % PIEL.length], ropa, mechones + tocado(h >> 9, MANCHA[(h >> 12) % 4]), { cicatriz: (h >> 14) % 3 === 0, capa: (h >> 16) % 3 === 0 ? '#1d3f8f' : '' });
+  }
+  function chica(h) {
+    var pelo = PELO[h % 8], ropa = ROPA[(h >> 3) % 8];
+    var melena = '<path d="M20,40 C16,70 22,86 32,84 L68,84 C78,86 84,70 80,40Z" fill="' + pelo + '" ' + T + '/>';
+    var flequillo = '<path d="M22,46 C20,18 80,18 78,46 C72,34 62,30 54,34 C46,28 34,32 22,46Z" fill="' + pelo + '" ' + T + '/>';
+    var extra = flequillo + ((h >> 9) % 2 ? tocado(h >> 10, MANCHA[(h >> 12) % 4]) : '<circle cx="72" cy="30" r="5" fill="#ff7aa8" stroke="#111" stroke-width="1.3"/><circle cx="72" cy="30" r="1.8" fill="#f0b93a"/>');
+    return figura(PIEL[(h >> 6) % PIEL.length], ropa, extra + pendientes('#f0b93a'), { detras: melena, cejas: 'suaves', pestanas: true, capa: (h >> 16) % 3 === 0 ? '#8e44ad' : '' });
+  }
+  // Medio-animales originales: orejas, hocico y algún rasgo propio de cada especie.
+  var ANIMALES = [
+    { n: 'reno',    piel: '#a0703f', hocico: '#e8cfa6', nariz: '#2b2b33', orejas: '<ellipse cx="22" cy="40" rx="8" ry="4" fill="#a0703f" ' + T + ' transform="rotate(-25 22 40)"/><ellipse cx="78" cy="40" rx="8" ry="4" fill="#a0703f" ' + T + ' transform="rotate(25 78 40)"/>',
+      encima: '<path d="M34,30 l-6,-14 M30,22 l-7,-2 M66,30 l6,-14 M70,22 l7,-2" stroke="#d9b98a" stroke-width="4" stroke-linecap="round"/>' },
+    { n: 'gato',    piel: '#f0a04b', hocico: '#fff2dc', nariz: '#e07a8a', orejas: '<path d="M24,36 L26,12 L42,26Z M76,36 L74,12 L58,26Z" fill="#f0a04b" ' + T + '/>',
+      encima: '<path d="M26,58 l-10,-2 M26,62 l-10,2 M74,58 l10,-2 M74,62 l10,2" stroke="#111" stroke-width="1.3"/>' },
+    { n: 'tiburón', piel: '#7fa6c4', hocico: '#e9f1f4', nariz: '#2b2b33', orejas: '',
+      encima: '<path d="M44,26 L54,6 L60,28Z" fill="#7fa6c4" ' + T + '/><path d="M70,50 v6 M73,49 v6" stroke="#4f7896" stroke-width="1.5"/>' },
+    { n: 'oso',     piel: '#7a5230', hocico: '#d8b88e', nariz: '#2b2b33', orejas: '<circle cx="28" cy="28" r="8" fill="#7a5230" ' + T + '/><circle cx="72" cy="28" r="8" fill="#7a5230" ' + T + '/>', encima: '' },
+    { n: 'zorro',   piel: '#d9622b', hocico: '#fff', nariz: '#2b2b33', orejas: '<path d="M22,38 L22,8 L44,26Z M78,38 L78,8 L56,26Z" fill="#d9622b" ' + T + '/><path d="M26,30 L26,16 L36,26Z M74,30 L74,16 L64,26Z" fill="#2b2b33"/>', encima: '' },
+    { n: 'conejo',  piel: '#efe6dc', hocico: '#fff', nariz: '#e07a8a', orejas: '<ellipse cx="38" cy="14" rx="6" ry="16" fill="#efe6dc" ' + T + '/><ellipse cx="62" cy="14" rx="6" ry="16" fill="#efe6dc" ' + T + '/><ellipse cx="38" cy="15" rx="2.5" ry="10" fill="#f4b6c2"/><ellipse cx="62" cy="15" rx="2.5" ry="10" fill="#f4b6c2"/>', encima: '' }
+  ];
+  function animal(h) {
+    var a = ANIMALES[h % ANIMALES.length], ropa = ROPA[(h >> 3) % 8];
+    var cara = '<ellipse cx="50" cy="62" rx="15" ry="10" fill="' + a.hocico + '" stroke="#111" stroke-width="1.5"/>';
+    var nariz = '<ellipse cx="50" cy="56.5" rx="3.6" ry="2.6" fill="' + a.nariz + '" stroke="#111" stroke-width="1"/>';
+    var gorro = (h >> 6) % 2 ? '<path d="M28,32 h44" stroke="' + MANCHA[(h >> 8) % 4] + '" stroke-width="6" stroke-linecap="round"/>' : '';
+    return figura(a.piel, ropa, nariz + a.encima + gorro, { detras: a.orejas, cara: cara, cicatriz: a.n === 'tiburón' });
+  }
+
+  window.avatarPirata = function (usuario) {
+    var h = hash(String(usuario || '').toLowerCase());
+    var tipo = h % 3, resto = Math.floor(h / 3);
+    var cuerpo = tipo === 0 ? chico(resto) : tipo === 1 ? chica(resto) : animal(resto);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+      '<rect width="100" height="100" fill="' + FONDO[(h >>> 20) % FONDO.length] + '"/>' +
+      '<circle cx="50" cy="50" r="46" fill="rgba(255,255,255,.35)"/>' + cuerpo + '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  };
 
   // idx: posición del reto en la isla (0..9). Pares → fruta; impares → tripulante.
   window.iconoReto = function (arco, idx) {

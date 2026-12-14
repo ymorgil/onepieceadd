@@ -19,8 +19,8 @@
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  window.cartelSeBusca = function (nombre, puntos) {
-    var retrato = window.iconoReto ? window.iconoReto(1 + (nombre.length % 10), 1 + 2 * (nombre.length % 5)) : '';
+  window.cartelSeBusca = function (nombre, puntos, usuario) {
+    var retrato = window.avatarPirata ? window.avatarPirata(usuario || nombre) : '';
     return '<div class="se-busca" title="Tu cartel de recompensa">' +
       '<div class="sb-titulo">SE BUSCA</div>' +
       '<div class="sb-sub">VIVO O MUERTO</div>' +

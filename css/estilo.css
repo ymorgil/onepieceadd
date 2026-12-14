@@ -232,3 +232,5 @@ tr.yo td { background: #fff3c4; font-weight: 700; }
 .se-busca .sb-cifra { font-weight: 700; font-size: .85rem; letter-spacing: .5px; border-top: 1px solid #8a6a3a; border-bottom: 1px solid #8a6a3a; margin: .2rem 0; padding: .1rem 0; }
 .se-busca .sb-titulo-pirata { font-size: .7rem; font-style: italic; }
 .curiosidad { font-size: .85rem; background: rgba(30,79,122,.08); border-left: 3px solid var(--mar3); padding: .4rem .6rem; border-radius: 6px; margin: .6rem 0; }
+.avatar-mini { width: 34px; height: 34px; border-radius: 50%; vertical-align: middle; margin-right: .45rem; border: 2px solid #8a6a3a; background: #fff; }
+.pirata-celda { white-space: nowrap; }
