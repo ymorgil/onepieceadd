@@ -139,7 +139,7 @@
     var e = S.estado;
     $('#st-puntos').textContent = e.puntos;
     $('#st-retos').textContent = e.completados;
-    $('#st-usuario').textContent = '🏴‍☠️ ' + e.nombre + (e.intento > 1 ? ' · intento ' + e.intento : '');
+    $('#st-usuario').textContent = '🏴‍☠️ ' + e.nombre + ' · ' + tituloPirata(e.puntos) + (e.intento > 1 ? ' · intento ' + e.intento : '');
     renderMapa();
     renderArco();
     renderReto();
@@ -382,7 +382,8 @@
   function renderArco() {
     var a = window.ARCOS[S.arcoVisto - 1];
     var sig = S.estado.siguiente;
-    var h = '<div class="arco-etiqueta">Arco ' + a.id + ' de 10</div>';
+    var h = window.cartelSeBusca ? window.cartelSeBusca(S.estado.nombre || S.estado.usuario, S.estado.puntos) : '';
+    h += '<div class="arco-etiqueta">Arco ' + a.id + ' de 10</div>';
     h += '<h2>' + esc(a.isla) + '</h2>';
     h += '<p class="arco-tema">' + esc(a.tema) + '</p>';
     if (a.lore) h += '<p class="arco-lore">🗺️ ' + esc(a.lore) + '</p>';
@@ -432,6 +433,7 @@
     h += '</div>';
     h += '<div class="enunciado">' + r.enunciado + '</div>';
     if (r.codigo) h += '<pre class="codigo"><code>' + resaltar(r.codigo) + '</code></pre>';
+    if (window.curiosidad) h += '<p class="curiosidad">🧭 <b>Curiosidad del mundo:</b> ' + esc(window.curiosidad(r.id)) + '</p>';
     return h;
   }
 
@@ -653,17 +655,17 @@
     abrirModal('<h2>🏆 Ranking de piratas</h2><p>Cargando…</p>');
     api('ranking').then(function (res) {
       var medalla = function (i) { return ['🥇', '🥈', '🥉'][i] || (i + 1); };
-      var tabla1 = '<table><thead><tr><th>#</th><th>Pirata</th><th>Puntos</th><th>Retos</th><th>Intento</th></tr></thead><tbody>';
+      var tabla1 = '<table><thead><tr><th>#</th><th>Pirata</th><th>Título</th><th>Recompensa</th><th>Puntos</th><th>Retos</th><th>Intento</th></tr></thead><tbody>';
       res.ranking.forEach(function (u, i) {
-        tabla1 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td>' + esc(u.nombre) + ' <small>(' + esc(u.usuario) + ')</small></td><td>' + u.puntos + '</td><td>' + u.completados + '/100</td><td>' + u.intento + '</td></tr>';
+        tabla1 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td>' + esc(u.nombre) + ' <small>(' + esc(u.usuario) + ')</small></td><td>' + esc(tituloPirata(u.puntos)) + '</td><td>฿ ' + recompensa(u.puntos) + '</td><td>' + u.puntos + '</td><td>' + u.completados + '/100</td><td>' + u.intento + '</td></tr>';
       });
-      if (!res.ranking.length) tabla1 += '<tr><td colspan="5">Todavía no hay tripulantes.</td></tr>';
+      if (!res.ranking.length) tabla1 += '<tr><td colspan="7">Todavía no hay tripulantes.</td></tr>';
       tabla1 += '</tbody></table>';
-      var tabla2 = '<table><thead><tr><th>#</th><th>Pirata</th><th>Puntos</th><th>Intento</th><th>Terminado</th></tr></thead><tbody>';
+      var tabla2 = '<table><thead><tr><th>#</th><th>Pirata</th><th>Título</th><th>Puntos</th><th>Intento</th><th>Terminado</th></tr></thead><tbody>';
       res.historial.forEach(function (u, i) {
-        tabla2 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td>' + esc(u.nombre) + '</td><td>' + u.puntos + '</td><td>' + u.intento + '</td><td>' + esc(String(u.terminado).slice(0, 10)) + '</td></tr>';
+        tabla2 += '<tr' + (u.usuario === S.estado.usuario ? ' class="yo"' : '') + '><td>' + medalla(i) + '</td><td>' + esc(u.nombre) + '</td><td>' + esc(tituloPirata(u.puntos)) + '</td><td>' + u.puntos + '</td><td>' + u.intento + '</td><td>' + esc(String(u.terminado).slice(0, 10)) + '</td></tr>';
       });
-      if (!res.historial.length) tabla2 += '<tr><td colspan="5">Nadie ha encontrado el tesoro… todavía.</td></tr>';
+      if (!res.historial.length) tabla2 += '<tr><td colspan="6">Nadie ha encontrado el tesoro… todavía.</td></tr>';
       tabla2 += '</tbody></table>';
       var h = '<h2>🏆 Ranking de piratas</h2>';
       h += '<div class="pestanas"><button class="btn btn-peq activa" data-tab="1">Travesía actual</button><button class="btn btn-peq" data-tab="2">Tesoros encontrados</button></div>';

@@ -220,3 +220,15 @@ tr.yo td { background: #fff3c4; font-weight: 700; }
 
 .pie { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; padding: 1rem; }
 .cargando { opacity: .6; pointer-events: none; }
+
+/* ---------- Cartel de «Se busca» y curiosidades ---------- */
+.se-busca { width: 150px; margin: 0 auto .8rem; padding: .5rem .6rem .6rem; text-align: center; color: #3b2a1a;
+  background: linear-gradient(180deg, #f3e2b8, #e2c98f); border: 2px solid #8a6a3a; border-radius: 4px;
+  box-shadow: 0 3px 8px rgba(0,0,0,.25), inset 0 0 18px rgba(120,80,30,.35); transform: rotate(-1.5deg); }
+.se-busca .sb-titulo { font-family: "Pirata One", Georgia, serif; font-size: 1.6rem; line-height: 1; letter-spacing: 2px; }
+.se-busca .sb-sub { font-size: .55rem; font-weight: 700; letter-spacing: 3px; margin-bottom: .3rem; }
+.se-busca .sb-retrato { width: 96px; height: 96px; display: block; margin: 0 auto .3rem; border: 2px solid #5a3b1e; background: #fff; }
+.se-busca .sb-nombre { font-family: "Pirata One", Georgia, serif; font-size: 1.1rem; line-height: 1.1; word-break: break-word; }
+.se-busca .sb-cifra { font-weight: 700; font-size: .85rem; letter-spacing: .5px; border-top: 1px solid #8a6a3a; border-bottom: 1px solid #8a6a3a; margin: .2rem 0; padding: .1rem 0; }
+.se-busca .sb-titulo-pirata { font-size: .7rem; font-style: italic; }
+.curiosidad { font-size: .85rem; background: rgba(30,79,122,.08); border-left: 3px solid var(--mar3); padding: .4rem .6rem; border-radius: 6px; margin: .6rem 0; }
