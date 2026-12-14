@@ -37,42 +37,53 @@
     return h;
   }
 
-  function cara(piel) {
-    return '<circle cx="50" cy="56" r="22" fill="' + piel + '" stroke="#5a3b1e" stroke-width="1.5"/>' +
-      '<circle cx="42" cy="55" r="2.6" fill="#2b1a0c"/><circle cx="58" cy="55" r="2.6" fill="#2b1a0c"/>' +
-      '<path d="M43,66 q7,5 14,0" fill="none" stroke="#5a3b1e" stroke-width="2" stroke-linecap="round"/>' +
-      '<circle cx="37" cy="62" r="3" fill="rgba(230,110,90,.35)"/><circle cx="63" cy="62" r="3" fill="rgba(230,110,90,.35)"/>';
+  // Estilo figura de vinilo coleccionable: cabeza grande y redondeada, cuerpo pequeño, ojos de punto.
+  function figura(piel, ropa, extra) {
+    var h = '<ellipse cx="50" cy="93" rx="20" ry="4" fill="rgba(0,0,0,.18)"/>';
+    h += '<rect x="37" y="66" width="26" height="25" rx="7" fill="' + ropa + '" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>';
+    h += '<rect x="31" y="68" width="8" height="16" rx="4" fill="' + ropa + '" stroke="rgba(0,0,0,.35)" stroke-width="1"/>';
+    h += '<rect x="61" y="68" width="8" height="16" rx="4" fill="' + ropa + '" stroke="rgba(0,0,0,.35)" stroke-width="1"/>';
+    h += '<circle cx="35" cy="85" r="3.5" fill="' + piel + '"/><circle cx="65" cy="85" r="3.5" fill="' + piel + '"/>';
+    h += '<rect x="22" y="22" width="56" height="48" rx="20" fill="' + piel + '" stroke="rgba(0,0,0,.35)" stroke-width="1.3"/>';
+    h += '<ellipse cx="38" cy="32" rx="8" ry="4" fill="rgba(255,255,255,.35)"/>';            // brillo de vinilo
+    h += '<circle cx="39" cy="50" r="4.5" fill="#1b1b1f"/><circle cx="61" cy="50" r="4.5" fill="#1b1b1f"/>';
+    h += '<circle cx="40.5" cy="48.5" r="1.3" fill="#fff"/><circle cx="62.5" cy="48.5" r="1.3" fill="#fff"/>';
+    return h + (extra || '');
   }
 
   var TRIPULANTES = [
-    function (p) { // capitana/capitán: sombrero de tres picos con pluma y barba corta
-      return '<path d="M30,74 q20,14 40,0 q-2,10 -20,12 q-18,-2 -20,-12z" fill="#6b3f1d"/>' + cara(p) +
-        '<path d="M24,42 C30,24 70,24 76,42 C66,36 34,36 24,42Z" fill="#2b2b33" stroke="#111" stroke-width="1.2"/>' +
-        '<path d="M28,40 h44" stroke="#d4a72c" stroke-width="2.5"/>' +
-        '<path d="M66,30 q10,-14 20,-10 q-8,4 -16,14z" fill="#c0392b"/>' +
-        '<circle cx="50" cy="33" r="4" fill="#f4ead2"/>';
+    function (p) { // capitán: sombrero de tres picos con pluma y barba
+      return figura(p, '#7a2a1a',
+        '<path d="M34,62 q16,12 32,0 q-2,8 -16,9 q-14,-1 -16,-9z" fill="#5a3b1e"/>' +
+        '<path d="M14,30 C24,6 76,6 86,30 C70,22 30,22 14,30Z" fill="#2b2b33" stroke="#111" stroke-width="1.2"/>' +
+        '<path d="M18,28 h64" stroke="#d4a72c" stroke-width="2.5"/>' +
+        '<path d="M74,16 q10,-14 20,-8 q-8,4 -16,12z" fill="#c0392b"/><circle cx="50" cy="18" r="4" fill="#f4ead2"/>');
     },
-    function (p) { // espadachín: pañuelo con lunares y alfanje
-      return '<path d="M70,30 L84,80" stroke="#9aa3ad" stroke-width="4" stroke-linecap="round"/><path d="M66,30 h10" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/>' +
-        cara(p) + '<path d="M27,50 C28,30 72,30 73,50 C62,42 38,42 27,50Z" fill="#2c6fb3"/>' +
-        '<circle cx="40" cy="40" r="2" fill="#fff"/><circle cx="52" cy="37" r="2" fill="#fff"/><circle cx="63" cy="41" r="2" fill="#fff"/>' +
-        '<path d="M27,48 q-8,6 -6,14 q6,-4 10,-8z" fill="#2c6fb3"/>' +
-        '<path d="M38,52 h8" stroke="#2b1a0c" stroke-width="2"/>';
+    function (p) { // espadachín: pañuelo de lunares y alfanje a la espalda
+      return '<path d="M74,20 L88,88" stroke="#9aa3ad" stroke-width="4" stroke-linecap="round"/><path d="M70,22 h10" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/>' +
+        figura(p, '#2f3b4a',
+        '<path d="M22,40 C22,14 78,14 78,40 C66,30 34,30 22,40Z" fill="#2c6fb3"/>' +
+        '<circle cx="36" cy="28" r="2.2" fill="#fff"/><circle cx="50" cy="24" r="2.2" fill="#fff"/><circle cx="64" cy="28" r="2.2" fill="#fff"/>' +
+        '<path d="M22,38 q-9,6 -7,15 q6,-4 10,-9z" fill="#2c6fb3"/><path d="M57,46 l8,8" stroke="#8a4a3a" stroke-width="1.6"/>');
     },
     function (p) { // navegante: gorra de marinero y catalejo
-      return cara(p) + '<path d="M28,46 C30,30 70,30 72,46Z" fill="#f4f4f4" stroke="#1e4f7a" stroke-width="1.5"/>' +
-        '<rect x="28" y="43" width="44" height="6" rx="3" fill="#1e4f7a"/>' +
-        '<path d="M60,74 L86,64" stroke="#b8862c" stroke-width="7" stroke-linecap="round"/><path d="M80,66 L88,63" stroke="#6b4a24" stroke-width="8" stroke-linecap="round"/>';
+      return figura(p, '#1e4f7a',
+        '<path d="M22,36 C22,16 78,16 78,36Z" fill="#f4f4f4" stroke="#1e4f7a" stroke-width="1.5"/>' +
+        '<rect x="20" y="32" width="60" height="7" rx="3.5" fill="#1e4f7a"/>' +
+        '<path d="M64,80 L90,70" stroke="#b8862c" stroke-width="6" stroke-linecap="round"/><path d="M84,72 L92,69" stroke="#6b4a24" stroke-width="7" stroke-linecap="round"/>');
     },
     function (p) { // cocinero: gorro de chef y bigote
-      return cara(p) + '<path d="M36,64 q7,-4 14,0 q7,-4 14,0" fill="none" stroke="#4a2c14" stroke-width="3" stroke-linecap="round"/>' +
-        '<rect x="33" y="34" width="34" height="9" fill="#fff" stroke="#bbb"/>' +
-        '<circle cx="38" cy="28" r="9" fill="#fff" stroke="#bbb"/><circle cx="50" cy="24" r="11" fill="#fff" stroke="#bbb"/><circle cx="62" cy="28" r="9" fill="#fff" stroke="#bbb"/>';
+      return figura(p, '#f4f4f4',
+        '<path d="M38,60 q6,-4 12,0 q6,-4 12,0" fill="none" stroke="#4a2c14" stroke-width="3" stroke-linecap="round"/>' +
+        '<rect x="30" y="20" width="40" height="9" fill="#fff" stroke="#bbb"/>' +
+        '<circle cx="36" cy="13" r="9" fill="#fff" stroke="#bbb"/><circle cx="50" cy="9" r="11" fill="#fff" stroke="#bbb"/><circle cx="64" cy="13" r="9" fill="#fff" stroke="#bbb"/>' +
+        '<path d="M45,70 l5,6 l5,-6" fill="#c0392b"/>');
     },
-    function (p) { // médica/médico: gafas redondas, cinta y maletín con cruz
-      return cara(p) + '<circle cx="42" cy="55" r="6" fill="none" stroke="#333" stroke-width="1.8"/><circle cx="58" cy="55" r="6" fill="none" stroke="#333" stroke-width="1.8"/><path d="M48,55 h4" stroke="#333" stroke-width="1.8"/>' +
-        '<path d="M28,46 C30,32 70,32 72,46 C62,40 38,40 28,46Z" fill="#7a4a2a"/>' +
-        '<rect x="62" y="70" width="22" height="16" rx="3" fill="#8a2c22"/><path d="M73,73 v10 M68,78 h10" stroke="#fff" stroke-width="3"/>';
+    function (p) { // médica: gafas redondas, coleta y maletín con cruz
+      return figura(p, '#e9f1f4',
+        '<path d="M22,40 C20,14 80,14 78,40 C70,28 30,28 22,40Z" fill="#7a4a2a"/><circle cx="80" cy="34" r="7" fill="#7a4a2a"/>' +
+        '<circle cx="39" cy="50" r="8" fill="none" stroke="#333" stroke-width="1.8"/><circle cx="61" cy="50" r="8" fill="none" stroke="#333" stroke-width="1.8"/><path d="M47,50 h6" stroke="#333" stroke-width="1.8"/>' +
+        '<rect x="64" y="76" width="20" height="14" rx="3" fill="#8a2c22"/><path d="M74,79 v8 M70,83 h8" stroke="#fff" stroke-width="2.5"/>');
     }
   ];
 
