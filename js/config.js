@@ -8,6 +8,7 @@ window.CONFIG = {
   // Si dejas una posición vacía ('') se usa la foto libre que viene por defecto.
   // Usa solo imágenes que tengas derecho a publicar (la web es pública).
   FONDO_MAPA: '',          // ej.: 'img/mapa.jpg'
+  IMAGEN_BARCO: '',        // ej.: 'img/barco.png' (mejor PNG con fondo transparente)
   IMAGENES_ARCO: [         // una por isla, en orden (1 Isla Dawn ... 10 Laugh Tale)
     '', '', '', '', '', '', '', '', '', ''
   ]

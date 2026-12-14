@@ -252,7 +252,21 @@
 
     // Barco
     var pb = S.estado.terminado ? COFRE : POS[actual - 1];
-    h += '<text class="barco" x="' + (pb[0] - 66) + '" y="' + (pb[1] + 12) + '" font-size="30">⛵</text>';
+    var bx = Math.max(pb[0] - 50, 30), by = pb[1] + 8, cfg = window.CONFIG || {};
+    h += '<g transform="translate(' + bx + ',' + by + ') scale(1.35)"><g class="barco">';
+    if (cfg.IMAGEN_BARCO) {
+      h += '<image href="' + cfg.IMAGEN_BARCO + '" x="-22" y="-30" width="44" height="44" preserveAspectRatio="xMidYMid meet"/>';
+    } else {
+      // Barco pirata original: casco de madera, vela y bandera negra con calavera
+      h += '<path d="M-20,2 L20,2 L14,12 L-15,12 Z" fill="#6b3f1d" stroke="#2b1a0c" stroke-width="1.2"/>';
+      h += '<path d="M-17,6 L17,6" stroke="#c9a86a" stroke-width="1"/>';
+      h += '<path d="M20,2 q6,-3 7,-8" fill="none" stroke="#2b1a0c" stroke-width="1.6"/>';
+      h += '<line x1="0" y1="2" x2="0" y2="-30" stroke="#2b1a0c" stroke-width="1.8"/>';
+      h += '<path d="M-14,-24 q14,4 28,0 l-2,20 q-12,3 -24,0 z" fill="#f4ead2" stroke="#8a7350" stroke-width="1"/>';
+      h += '<path d="M0,-30 L13,-30 L13,-22 L0,-22 Z" fill="#111"/>';
+      h += '<circle cx="6.5" cy="-27.2" r="2" fill="#fff"/><path d="M4,-24 L9,-23.4 M9,-24 L4,-23.4" stroke="#fff" stroke-width=".9"/>';
+    }
+    h += '</g></g>';
 
     var svg = $('#mapa');
     svg.innerHTML = h;
