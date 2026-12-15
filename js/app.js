@@ -359,9 +359,9 @@
     // Barco
     var pb = S.estado.terminado ? COFRE : POS[actual - 1];
     var bx = S.estado.terminado ? pb[0] - 42 : pb[0] + 28, by = pb[1] - 14, cfg = window.CONFIG || {};
-    h += '<g transform="translate(' + bx + ',' + by + ') scale(1.1)"><g class="barco">';
+    h += '<g transform="translate(' + bx + ',' + by + ') scale(1.6)"><g class="barco">';
     if (cfg.IMAGEN_BARCO) {
-      h += '<image href="' + cfg.IMAGEN_BARCO + '" x="-22" y="-30" width="44" height="44" preserveAspectRatio="xMidYMid meet"/>';
+      h += '<image href="' + cfg.IMAGEN_BARCO + '" x="-22" y="-38" width="44" height="44" preserveAspectRatio="xMidYMid meet"/>';
     } else {
       // Barco pirata original: casco de madera, vela y bandera negra con calavera
       h += '<path d="M-20,2 L20,2 L14,12 L-15,12 Z" fill="#6b3f1d" stroke="#2b1a0c" stroke-width="1.2"/>';
